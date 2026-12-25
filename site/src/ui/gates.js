@@ -27,7 +27,7 @@ export function createGates({ onAnswer, onApprove, onOldApp, isOldAppOn }) {
     const same = r.oldDigestBefore != null && r.oldDigestBefore === r.oldDigestAfterUndo;
     const fact = (k, ...v) => [h('dt', {}, k), h('dd', {}, ...v)];
     return [h('h2', {}, 'Drop the old text column?'),
-      h('p', {}, 'This is the exact transaction the kernel will run. If the table, plan or SQL changes first, your approval stops being valid.'),
+      h('p', {}, 'This is the exact transaction the kernel will run. If the table, plan or SQL changes first, your approval stops being valid. Try "Corrupt 7 rows" before you approve.'),
       h('div', { class: 'gate-cols' },
         h('div', { class: 'gate-left' }, h('pre', { tabindex: 0 }, sql.map(s => s.trim().replace(/;?$/, ';')).join('\n')),
           h('div', { class: 'gate-row' }, btn('Approve drop', 'approve', () => onApprove(card.hash), true),
@@ -46,6 +46,8 @@ export function createGates({ onAnswer, onApprove, onOldApp, isOldAppOn }) {
   function render(gate) {
     const key = gate ? gate.name + (gate.card?.hash || '') : '';
     if (key === shown) return;
+    // Focus follows the decision when the control that had it is about to disappear, but never leaves the SQL box.
+    const follow = document.activeElement === document.body || el.contains(document.activeElement);
     shown = key; el.hidden = !gate; el.classList.remove('gate-small');
     if (!gate) { put = null; return el.replaceChildren(); }
     if (gate.name === 'contract' && put === gate.card.hash) {
@@ -53,6 +55,8 @@ export function createGates({ onAnswer, onApprove, onOldApp, isOldAppOn }) {
       return el.replaceChildren(h('span', {}, 'The drop is waiting for you. Both columns stay in sync until you decide.'), h('button', { class: 'btn', onclick: () => { put = null; shown = ''; render(gate); } }, 'Show the decision'));
     }
     el.replaceChildren(...(gate.name === 'ambiguous' ? ambiguous(gate.card || {}) : contract(gate.card || {})));
+    el.scrollTop = 0;
+    if (follow) { const title = el.querySelector('h2'); title.tabIndex = -1; title.focus({ preventScroll: true }); }
   }
   return { render, custom(...nodes) { shown = 'custom'; el.hidden = false; el.classList.remove('gate-small'); el.replaceChildren(...nodes); },
     syncOldApp(on) { $('gate-old-app')?.setAttribute('aria-checked', String(on)); if ($('gate-warn')) $('gate-warn').hidden = !on; } };

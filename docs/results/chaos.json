@@ -1,0 +1,4651 @@
+{
+  "command": "node scripts/chaos.mjs --runs 40",
+  "startedAt": "2026-12-25T08:04:14.107Z",
+  "tookSeconds": 271,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "memoryGb": 16,
+    "os": "linux 6.18.44-fc-v5705",
+    "node": "v22.24.0"
+  },
+  "rows": 2000,
+  "batch": 100,
+  "jobs": 4,
+  "control": {
+    "runs": 4,
+    "ms": 7788,
+    "engineMs": 1800,
+    "bootMs": 6130,
+    "ledgerSteps": 27,
+    "tableDigest": "1b8c7fe8a3aea62a950718b7a49a08d1",
+    "archiveDigest": "743852d73fcccdeebd9cfddd8f2f73c3"
+  },
+  "main": {
+    "summary": {
+      "runs": 40,
+      "passed": 40,
+      "failed": 0,
+      "kills": 80,
+      "restarts": 80,
+      "adoptedSteps": 28,
+      "killedInPhase": {
+        "backfill": 9,
+        "verify": 3,
+        "review": 8,
+        "rehearse": 19,
+        "survey": 22,
+        "expand": 1,
+        "approve": 2,
+        "contract": 4,
+        "constrain": 4,
+        "boot": 5,
+        "ask": 2,
+        "plan": 1
+      },
+      "faultsFired": {
+        "profile_column:garbage": 5,
+        "dry_run_plan:error": 4,
+        "model:hang": 5,
+        "inspect_schema:error": 3,
+        "dry_run_plan:hang": 6,
+        "inspect_schema:hang": 7,
+        "dry_run_plan:garbage": 5,
+        "rehearse:garbage": 7,
+        "apply_op:hang": 4,
+        "verify_full:error": 3,
+        "apply_op:garbage": 10,
+        "verify_full:lost_ack": 6,
+        "profile_column:error": 6,
+        "dry_run_plan:lost_ack": 3,
+        "inspect_schema:lost_ack": 3,
+        "profile_column:lost_ack": 5,
+        "apply_op:error": 7,
+        "inspect_schema:garbage": 4,
+        "apply_op:lost_ack": 10,
+        "profile_column:hang": 5,
+        "rehearse:error": 8,
+        "rehearse:lost_ack": 5,
+        "model:garbage": 2,
+        "verify_full:garbage": 1,
+        "model:error": 7,
+        "test_transform:garbage": 1,
+        "rehearse:hang": 5,
+        "model:lost_ack": 1,
+        "verify_full:hang": 1
+      }
+    },
+    "results": [
+      {
+        "seed": 1,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "backfill",
+          "backfill",
+          "verify"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:garbage",
+          "dry_run_plan:error",
+          "model:hang"
+        ],
+        "launchesMs": [
+          6855,
+          1103,
+          938,
+          22539
+        ]
+      },
+      {
+        "seed": 2,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 3,
+        "killedIn": [
+          "review",
+          "rehearse",
+          "backfill"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:error",
+          "dry_run_plan:hang"
+        ],
+        "launchesMs": [
+          6700,
+          885,
+          1874,
+          1417
+        ]
+      },
+      {
+        "seed": 3,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "survey"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "model:hang",
+          "dry_run_plan:garbage",
+          "dry_run_plan:garbage"
+        ],
+        "launchesMs": [
+          7138,
+          2521,
+          2051
+        ]
+      },
+      {
+        "seed": 4,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "survey"
+        ],
+        "restarts": 1,
+        "adopted": 1,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "rehearse:garbage",
+          "apply_op:hang"
+        ],
+        "launchesMs": [
+          7667,
+          7670
+        ]
+      },
+      {
+        "seed": 5,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "rehearse",
+          "expand"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "apply_op:hang",
+          "verify_full:error"
+        ],
+        "launchesMs": [
+          3043,
+          1047,
+          1511
+        ]
+      },
+      {
+        "seed": 6,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 1,
+        "faultsFired": [
+          "apply_op:garbage",
+          "verify_full:lost_ack",
+          "verify_full:error"
+        ],
+        "launchesMs": [
+          3724
+        ]
+      },
+      {
+        "seed": 7,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "review",
+          "approve",
+          "contract"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:garbage",
+          "dry_run_plan:hang",
+          "verify_full:lost_ack",
+          "apply_op:hang"
+        ],
+        "launchesMs": [
+          4298,
+          1809,
+          2008,
+          1315
+        ]
+      },
+      {
+        "seed": 8,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 2,
+        "killedIn": [
+          "review",
+          "approve"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:error",
+          "dry_run_plan:hang",
+          "dry_run_plan:lost_ack",
+          "verify_full:lost_ack"
+        ],
+        "launchesMs": [
+          3513,
+          1922,
+          1066
+        ]
+      },
+      {
+        "seed": 9,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 1,
+        "killedIn": [
+          "verify"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:lost_ack",
+          "profile_column:lost_ack",
+          "dry_run_plan:garbage"
+        ],
+        "launchesMs": [
+          4046,
+          1264
+        ]
+      },
+      {
+        "seed": 10,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "apply_op:error"
+        ],
+        "launchesMs": [
+          3261
+        ]
+      },
+      {
+        "seed": 11,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "constrain"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "inspect_schema:garbage"
+        ],
+        "launchesMs": [
+          3524,
+          2003,
+          913
+        ]
+      },
+      {
+        "seed": 12,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 1,
+        "killedIn": [
+          "backfill"
+        ],
+        "restarts": 1,
+        "adopted": 1,
+        "faultsFired": [
+          "apply_op:lost_ack",
+          "apply_op:error",
+          "apply_op:error"
+        ],
+        "launchesMs": [
+          3503,
+          2072
+        ]
+      },
+      {
+        "seed": 13,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 1,
+        "killedIn": [
+          "backfill"
+        ],
+        "restarts": 1,
+        "adopted": 2,
+        "faultsFired": [
+          "apply_op:lost_ack",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          3618,
+          2268
+        ]
+      },
+      {
+        "seed": 14,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "survey"
+        ],
+        "restarts": 1,
+        "adopted": 1,
+        "faultsFired": [
+          "profile_column:garbage",
+          "profile_column:hang",
+          "rehearse:garbage"
+        ],
+        "launchesMs": [
+          3785,
+          8831
+        ]
+      },
+      {
+        "seed": 15,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "rehearse",
+          "rehearse",
+          "constrain",
+          "contract"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "verify_full:error"
+        ],
+        "launchesMs": [
+          4264,
+          747,
+          1350,
+          1223,
+          1079
+        ]
+      },
+      {
+        "seed": 16,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "boot",
+          "review",
+          "review"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:hang",
+          "apply_op:error"
+        ],
+        "launchesMs": [
+          1142,
+          4296,
+          669,
+          2201
+        ]
+      },
+      {
+        "seed": 17,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 1,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:lost_ack"
+        ],
+        "launchesMs": [
+          4683
+        ]
+      },
+      {
+        "seed": 18,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "survey"
+        ],
+        "restarts": 1,
+        "adopted": 1,
+        "faultsFired": [
+          "inspect_schema:lost_ack",
+          "profile_column:hang",
+          "rehearse:garbage"
+        ],
+        "launchesMs": [
+          4765,
+          2677
+        ]
+      },
+      {
+        "seed": 19,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:lost_ack"
+        ],
+        "launchesMs": [
+          4578
+        ]
+      },
+      {
+        "seed": 20,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "survey",
+          "survey",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:hang",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          5037,
+          1279,
+          1920,
+          634,
+          2319
+        ]
+      },
+      {
+        "seed": 21,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 1,
+        "faultsFired": [
+          "rehearse:lost_ack",
+          "rehearse:error",
+          "rehearse:garbage",
+          "rehearse:error",
+          "rehearse:lost_ack"
+        ],
+        "launchesMs": [
+          3192,
+          1512,
+          2687
+        ]
+      },
+      {
+        "seed": 22,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "rehearse",
+          "ask",
+          "rehearse",
+          "verify"
+        ],
+        "restarts": 4,
+        "adopted": 1,
+        "faultsFired": [
+          "profile_column:garbage",
+          "profile_column:garbage",
+          "model:garbage",
+          "apply_op:error",
+          "verify_full:garbage",
+          "model:error",
+          "apply_op:error",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          4520,
+          803,
+          1422,
+          2449,
+          2518
+        ]
+      },
+      {
+        "seed": 23,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "boot"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "model:hang",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          3554,
+          311,
+          2444
+        ]
+      },
+      {
+        "seed": 24,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 1,
+        "killedIn": [
+          "contract"
+        ],
+        "restarts": 1,
+        "adopted": 1,
+        "faultsFired": [
+          "inspect_schema:garbage",
+          "rehearse:error",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          5390,
+          993
+        ]
+      },
+      {
+        "seed": 25,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "backfill",
+          "constrain",
+          "constrain"
+        ],
+        "restarts": 3,
+        "adopted": 4,
+        "faultsFired": [
+          "model:garbage",
+          "dry_run_plan:lost_ack",
+          "apply_op:lost_ack",
+          "apply_op:lost_ack",
+          "apply_op:garbage",
+          "apply_op:hang",
+          "apply_op:lost_ack",
+          "apply_op:lost_ack"
+        ],
+        "launchesMs": [
+          4779,
+          1018,
+          1683,
+          1637
+        ]
+      },
+      {
+        "seed": 26,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "backfill",
+          "ask",
+          "contract"
+        ],
+        "restarts": 3,
+        "adopted": 2,
+        "faultsFired": [
+          "inspect_schema:garbage",
+          "apply_op:garbage",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          5105,
+          730,
+          1749,
+          1708
+        ]
+      },
+      {
+        "seed": 27,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "boot",
+          "boot",
+          "survey",
+          "plan"
+        ],
+        "restarts": 4,
+        "adopted": 2,
+        "faultsFired": [
+          "profile_column:lost_ack",
+          "model:hang",
+          "profile_column:error",
+          "test_transform:garbage",
+          "rehearse:garbage",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          2022,
+          733,
+          12458,
+          4305,
+          11716
+        ]
+      },
+      {
+        "seed": 28,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "review"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "model:error",
+          "dry_run_plan:error"
+        ],
+        "launchesMs": [
+          4875,
+          10534
+        ]
+      },
+      {
+        "seed": 29,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "survey",
+          "survey",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:error",
+          "model:hang",
+          "inspect_schema:garbage",
+          "rehearse:error",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          17275,
+          6013,
+          4106,
+          1492,
+          4210
+        ]
+      },
+      {
+        "seed": 30,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "survey",
+          "survey",
+          "review"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:lost_ack",
+          "dry_run_plan:hang",
+          "dry_run_plan:error",
+          "dry_run_plan:garbage"
+        ],
+        "launchesMs": [
+          17340,
+          5346,
+          4043,
+          3958
+        ]
+      },
+      {
+        "seed": 31,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "inspect_schema:error",
+          "model:error"
+        ],
+        "launchesMs": [
+          15399,
+          2991,
+          3640
+        ]
+      },
+      {
+        "seed": 32,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "review",
+          "rehearse",
+          "backfill"
+        ],
+        "restarts": 3,
+        "adopted": 3,
+        "faultsFired": [
+          "profile_column:lost_ack",
+          "dry_run_plan:hang",
+          "dry_run_plan:lost_ack",
+          "rehearse:hang",
+          "rehearse:lost_ack",
+          "apply_op:garbage",
+          "apply_op:lost_ack",
+          "apply_op:error"
+        ],
+        "launchesMs": [
+          7396,
+          5158,
+          1948,
+          2821
+        ]
+      },
+      {
+        "seed": 33,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "survey",
+          "survey",
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 4,
+        "adopted": 2,
+        "faultsFired": [
+          "profile_column:hang",
+          "inspect_schema:hang",
+          "inspect_schema:hang",
+          "profile_column:error",
+          "profile_column:error",
+          "rehearse:hang",
+          "rehearse:garbage",
+          "apply_op:garbage",
+          "verify_full:lost_ack"
+        ],
+        "launchesMs": [
+          4983,
+          2528,
+          504,
+          1920,
+          3331
+        ]
+      },
+      {
+        "seed": 34,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 1,
+        "killedIn": [
+          "rehearse"
+        ],
+        "restarts": 1,
+        "adopted": 1,
+        "faultsFired": [
+          "profile_column:error",
+          "rehearse:lost_ack",
+          "model:lost_ack"
+        ],
+        "launchesMs": [
+          4928,
+          1467
+        ]
+      },
+      {
+        "seed": 35,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:error",
+          "rehearse:error",
+          "verify_full:lost_ack"
+        ],
+        "launchesMs": [
+          4686
+        ]
+      },
+      {
+        "seed": 36,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "model:error",
+          "rehearse:hang",
+          "verify_full:lost_ack"
+        ],
+        "launchesMs": [
+          4474,
+          1970,
+          2273
+        ]
+      },
+      {
+        "seed": 37,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:garbage",
+          "model:error",
+          "rehearse:garbage",
+          "rehearse:hang",
+          "rehearse:hang"
+        ],
+        "launchesMs": [
+          5266,
+          1859,
+          19836
+        ]
+      },
+      {
+        "seed": 38,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "rehearse",
+          "backfill"
+        ],
+        "restarts": 2,
+        "adopted": 2,
+        "faultsFired": [
+          "model:error",
+          "rehearse:lost_ack",
+          "apply_op:lost_ack",
+          "verify_full:hang"
+        ],
+        "launchesMs": [
+          4085,
+          1267,
+          16083
+        ]
+      },
+      {
+        "seed": 39,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "boot",
+          "survey",
+          "survey"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "profile_column:hang",
+          "profile_column:error",
+          "model:error"
+        ],
+        "launchesMs": [
+          246,
+          3636,
+          1045,
+          1830
+        ]
+      },
+      {
+        "seed": 40,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 2,
+        "faultsFired": [
+          "apply_op:lost_ack",
+          "apply_op:lost_ack"
+        ],
+        "launchesMs": [
+          3248
+        ]
+      }
+    ]
+  },
+  "ablation": {
+    "summary": {
+      "runs": 40,
+      "passed": 23,
+      "failed": 17,
+      "kills": 87,
+      "restarts": 87,
+      "adoptedSteps": 0,
+      "killedInPhase": {
+        "backfill": 7,
+        "verify": 5,
+        "review": 14,
+        "rehearse": 27,
+        "approve": 1,
+        "survey": 22,
+        "expand": 4,
+        "plan": 1,
+        "constrain": 1,
+        "boot": 5
+      },
+      "faultsFired": {
+        "profile_column:garbage": 5,
+        "dry_run_plan:error": 2,
+        "model:hang": 5,
+        "inspect_schema:error": 3,
+        "dry_run_plan:hang": 6,
+        "inspect_schema:hang": 7,
+        "dry_run_plan:garbage": 4,
+        "dry_run_plan:lost_ack": 5,
+        "model:garbage": 4,
+        "model:error": 7,
+        "rehearse:garbage": 13,
+        "rehearse:hang": 12,
+        "rehearse:error": 13,
+        "verify_full:error": 2,
+        "apply_op:garbage": 5,
+        "profile_column:error": 6,
+        "verify_full:garbage": 2,
+        "inspect_schema:lost_ack": 3,
+        "profile_column:lost_ack": 5,
+        "apply_op:hang": 2,
+        "inspect_schema:garbage": 4,
+        "apply_op:error": 4,
+        "profile_column:hang": 4,
+        "rehearse:lost_ack": 4,
+        "apply_op:lost_ack": 6,
+        "model:lost_ack": 1,
+        "verify_full:lost_ack": 4,
+        "verify_full:hang": 1
+      }
+    },
+    "results": [
+      {
+        "seed": 1,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "backfill",
+          "verify",
+          "verify"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:garbage",
+          "dry_run_plan:error",
+          "model:hang"
+        ],
+        "launchesMs": [
+          4309,
+          957,
+          587,
+          23762
+        ]
+      },
+      {
+        "seed": 2,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 3,
+        "killedIn": [
+          "review",
+          "rehearse",
+          "approve"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:error",
+          "dry_run_plan:hang"
+        ],
+        "launchesMs": [
+          4244,
+          835,
+          1881,
+          2078
+        ]
+      },
+      {
+        "seed": 3,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 3,
+        "killedIn": [
+          "survey",
+          "survey",
+          "review"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "model:hang",
+          "dry_run_plan:garbage",
+          "dry_run_plan:garbage",
+          "dry_run_plan:lost_ack",
+          "model:garbage",
+          "model:error"
+        ],
+        "launchesMs": [
+          4665,
+          2374,
+          2388,
+          2913
+        ]
+      },
+      {
+        "seed": 4,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "survey"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "rehearse:garbage",
+          "rehearse:hang"
+        ],
+        "launchesMs": [
+          5410,
+          12079
+        ]
+      },
+      {
+        "seed": 5,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "rehearse:error",
+          "verify_full:error"
+        ],
+        "launchesMs": [
+          3744,
+          1053,
+          2533
+        ]
+      },
+      {
+        "seed": 6,
+        "pass": false,
+        "problems": [
+          "exit code 1: column \"price_minor\" of relation \"products\" already exists",
+          "final table differs from the control run",
+          "old column still there",
+          "ledger steps missing: backfill:1-100, backfill:1001-1100, backfill:101-200, backfill:1101-1200, backfill:1201-1300",
+          "archive differs from the original old column"
+        ],
+        "killsPlanned": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          3921
+        ]
+      },
+      {
+        "seed": 7,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "review",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:garbage",
+          "dry_run_plan:hang",
+          "rehearse:hang",
+          "rehearse:garbage"
+        ],
+        "launchesMs": [
+          7005,
+          2848,
+          3444,
+          4009
+        ]
+      },
+      {
+        "seed": 8,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "review",
+          "backfill",
+          "backfill"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:error",
+          "dry_run_plan:hang",
+          "dry_run_plan:lost_ack",
+          "verify_full:garbage"
+        ],
+        "launchesMs": [
+          6079,
+          2263,
+          2453,
+          3651
+        ]
+      },
+      {
+        "seed": 9,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "rehearse",
+          "rehearse",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:lost_ack",
+          "profile_column:lost_ack",
+          "dry_run_plan:garbage",
+          "rehearse:garbage",
+          "rehearse:hang",
+          "rehearse:error",
+          "model:garbage"
+        ],
+        "launchesMs": [
+          6659,
+          3322,
+          3548,
+          2512,
+          3578
+        ]
+      },
+      {
+        "seed": 10,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "rehearse",
+          "expand"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "rehearse:error",
+          "apply_op:garbage",
+          "apply_op:hang",
+          "verify_full:garbage"
+        ],
+        "launchesMs": [
+          7874,
+          1745,
+          8177
+        ]
+      },
+      {
+        "seed": 11,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "survey"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "inspect_schema:garbage",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          6646,
+          2046,
+          2647
+        ]
+      },
+      {
+        "seed": 12,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 1,
+        "killedIn": [
+          "rehearse"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "rehearse:error",
+          "apply_op:error"
+        ],
+        "launchesMs": [
+          5840,
+          2863
+        ]
+      },
+      {
+        "seed": 13,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "rehearse",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "rehearse:garbage",
+          "rehearse:hang"
+        ],
+        "launchesMs": [
+          5360,
+          2198,
+          2942,
+          2255
+        ]
+      },
+      {
+        "seed": 14,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "plan"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:garbage",
+          "rehearse:garbage",
+          "rehearse:hang"
+        ],
+        "launchesMs": [
+          4780,
+          12051
+        ]
+      },
+      {
+        "seed": 15,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "backfill",
+          "backfill",
+          "verify",
+          "constrain"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "verify_full:error"
+        ],
+        "launchesMs": [
+          4499,
+          1312,
+          2044,
+          1307,
+          1152
+        ]
+      },
+      {
+        "seed": 16,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "boot",
+          "review",
+          "review"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:hang",
+          "apply_op:error"
+        ],
+        "launchesMs": [
+          1227,
+          5027,
+          737,
+          2358
+        ]
+      },
+      {
+        "seed": 17,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 1,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:lost_ack"
+        ],
+        "launchesMs": [
+          4820
+        ]
+      },
+      {
+        "seed": 18,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "survey"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:lost_ack",
+          "profile_column:hang",
+          "rehearse:garbage"
+        ],
+        "launchesMs": [
+          5301,
+          2803
+        ]
+      },
+      {
+        "seed": 19,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:lost_ack"
+        ],
+        "launchesMs": [
+          4244
+        ]
+      },
+      {
+        "seed": 20,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "survey",
+          "survey",
+          "review",
+          "review"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:hang",
+          "profile_column:lost_ack",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          4953,
+          1293,
+          1752,
+          1330,
+          3966
+        ]
+      },
+      {
+        "seed": 21,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "survey"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "rehearse:error",
+          "rehearse:lost_ack"
+        ],
+        "launchesMs": [
+          4551,
+          1580,
+          3977
+        ]
+      },
+      {
+        "seed": 22,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table differs from the control run",
+          "old column still there",
+          "ledger steps missing: backfill:1201-1300, backfill:1301-1400, backfill:1401-1500, backfill:1501-1600, backfill:1601-1700",
+          "archive differs from the original old column"
+        ],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "review",
+          "review",
+          "review",
+          "backfill"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:garbage",
+          "profile_column:garbage",
+          "model:garbage",
+          "apply_op:error",
+          "apply_op:error",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          5465,
+          1102,
+          1205,
+          2567,
+          1680
+        ]
+      },
+      {
+        "seed": 23,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "boot"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          5141,
+          341,
+          3349
+        ]
+      },
+      {
+        "seed": 24,
+        "pass": false,
+        "problems": [
+          "exit code 1: column \"price_minor\" of relation \"products\" already exists",
+          "final table differs from the control run",
+          "old column still there",
+          "ledger steps missing: backfill:1-100, backfill:1001-1100, backfill:101-200, backfill:1101-1200, backfill:1201-1300",
+          "archive differs from the original old column"
+        ],
+        "killsPlanned": 3,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:garbage",
+          "rehearse:error",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          6447
+        ]
+      },
+      {
+        "seed": 25,
+        "pass": false,
+        "problems": [
+          "exit code 1: trigger \"products_price_sync\" for relation \"products\" already exists",
+          "final table differs from the control run",
+          "old column still there",
+          "ledger steps missing: backfill:1-100, backfill:1001-1100, backfill:101-200, backfill:1101-1200, backfill:1201-1300",
+          "archive differs from the original old column"
+        ],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "expand",
+          "expand",
+          "expand"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "model:garbage",
+          "dry_run_plan:lost_ack",
+          "apply_op:lost_ack",
+          "apply_op:lost_ack",
+          "apply_op:hang",
+          "apply_op:lost_ack",
+          "apply_op:lost_ack"
+        ],
+        "launchesMs": [
+          5909,
+          1408,
+          1814,
+          1417
+        ]
+      },
+      {
+        "seed": 26,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "rehearse",
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:garbage",
+          "rehearse:garbage",
+          "rehearse:garbage"
+        ],
+        "launchesMs": [
+          6024,
+          1218,
+          1543,
+          2363
+        ]
+      },
+      {
+        "seed": 27,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "boot",
+          "boot",
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:lost_ack",
+          "model:hang",
+          "profile_column:error",
+          "rehearse:garbage",
+          "rehearse:garbage"
+        ],
+        "launchesMs": [
+          2040,
+          726,
+          4539,
+          3026,
+          2783
+        ]
+      },
+      {
+        "seed": 28,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 1,
+        "killsLanded": 1,
+        "killedIn": [
+          "rehearse"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "model:error",
+          "rehearse:hang",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          5661,
+          3565
+        ]
+      },
+      {
+        "seed": 29,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 4,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "survey"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:error",
+          "model:hang",
+          "model:lost_ack",
+          "inspect_schema:garbage"
+        ],
+        "launchesMs": [
+          5922,
+          1722,
+          2678
+        ]
+      },
+      {
+        "seed": 30,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 2,
+        "killedIn": [
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:lost_ack",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          5309,
+          1778,
+          1868
+        ]
+      },
+      {
+        "seed": 31,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "backfill"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "inspect_schema:error",
+          "model:error"
+        ],
+        "launchesMs": [
+          5320,
+          2434,
+          2703
+        ]
+      },
+      {
+        "seed": 32,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "review",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:lost_ack",
+          "dry_run_plan:hang",
+          "dry_run_plan:lost_ack",
+          "rehearse:hang",
+          "rehearse:lost_ack",
+          "rehearse:hang",
+          "rehearse:lost_ack",
+          "rehearse:error"
+        ],
+        "launchesMs": [
+          5587,
+          5179,
+          2156,
+          14070
+        ]
+      },
+      {
+        "seed": 33,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 4,
+        "killsLanded": 4,
+        "killedIn": [
+          "survey",
+          "survey",
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 4,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:hang",
+          "inspect_schema:hang",
+          "inspect_schema:hang",
+          "profile_column:error",
+          "profile_column:error",
+          "rehearse:hang",
+          "rehearse:garbage",
+          "rehearse:garbage"
+        ],
+        "launchesMs": [
+          5191,
+          2518,
+          811,
+          2052,
+          1782
+        ]
+      },
+      {
+        "seed": 34,
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
+        "killsPlanned": 4,
+        "killsLanded": 1,
+        "killedIn": [
+          "rehearse"
+        ],
+        "restarts": 1,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:error",
+          "rehearse:lost_ack"
+        ],
+        "launchesMs": [
+          4932,
+          1720
+        ]
+      },
+      {
+        "seed": 35,
+        "pass": false,
+        "problems": [
+          "exit code 1: constraint \"products_price_pair\" for relation \"products\" already exists",
+          "old column still there",
+          "ledger steps missing: constrain:validate, contract:drop",
+          "archive differs from the original old column"
+        ],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "verify",
+          "verify"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:error",
+          "rehearse:error",
+          "verify_full:lost_ack",
+          "verify_full:lost_ack",
+          "model:hang",
+          "verify_full:lost_ack",
+          "apply_op:garbage"
+        ],
+        "launchesMs": [
+          5764,
+          1802,
+          1036
+        ]
+      },
+      {
+        "seed": 36,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "review",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "dry_run_plan:hang",
+          "model:error",
+          "rehearse:hang",
+          "verify_full:lost_ack"
+        ],
+        "launchesMs": [
+          3962,
+          1590,
+          2808
+        ]
+      },
+      {
+        "seed": 37,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "survey",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "profile_column:garbage",
+          "model:error",
+          "rehearse:garbage",
+          "rehearse:hang",
+          "rehearse:hang"
+        ],
+        "launchesMs": [
+          3944,
+          2033,
+          19756
+        ]
+      },
+      {
+        "seed": 38,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 2,
+        "killsLanded": 2,
+        "killedIn": [
+          "review",
+          "rehearse"
+        ],
+        "restarts": 2,
+        "adopted": 0,
+        "faultsFired": [
+          "model:error",
+          "verify_full:hang"
+        ],
+        "launchesMs": [
+          4634,
+          1360,
+          16211
+        ]
+      },
+      {
+        "seed": 39,
+        "pass": true,
+        "problems": [],
+        "killsPlanned": 3,
+        "killsLanded": 3,
+        "killedIn": [
+          "boot",
+          "survey",
+          "survey"
+        ],
+        "restarts": 3,
+        "adopted": 0,
+        "faultsFired": [
+          "inspect_schema:hang",
+          "profile_column:hang",
+          "profile_column:error",
+          "model:error"
+        ],
+        "launchesMs": [
+          265,
+          3926,
+          600,
+          1864
+        ]
+      },
+      {
+        "seed": 40,
+        "pass": false,
+        "problems": [
+          "exit code 1: column \"price_minor\" of relation \"products\" already exists",
+          "final table differs from the control run",
+          "old column still there",
+          "ledger steps missing: backfill:1-100, backfill:1001-1100, backfill:101-200, backfill:1101-1200, backfill:1201-1300",
+          "archive differs from the original old column"
+        ],
+        "killsPlanned": 4,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
+        "adopted": 0,
+        "faultsFired": [
+          "apply_op:lost_ack",
+          "apply_op:lost_ack"
+        ],
+        "launchesMs": [
+          2540
+        ]
+      }
+    ]
+  },
+  "plans": [
+    {
+      "seed": 1,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 679
+        },
+        {
+          "from": "engine",
+          "ms": 446
+        },
+        {
+          "from": "engine",
+          "ms": 105
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 2,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 623
+        },
+        {
+          "from": "engine",
+          "ms": 418
+        },
+        {
+          "from": "spawn",
+          "ms": 1832
+        },
+        {
+          "from": "spawn",
+          "ms": 3541
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 3,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 994
+        },
+        {
+          "from": "engine",
+          "ms": 1741
+        },
+        {
+          "from": "engine",
+          "ms": 1567
+        },
+        {
+          "from": "spawn",
+          "ms": 5298
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 4,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1726
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 5,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 494
+        },
+        {
+          "from": "engine",
+          "ms": 604
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 6,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1529
+        },
+        {
+          "from": "engine",
+          "ms": 280
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 7,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1573
+        },
+        {
+          "from": "engine",
+          "ms": 1363
+        },
+        {
+          "from": "engine",
+          "ms": 1157
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 8,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 434
+        },
+        {
+          "from": "engine",
+          "ms": 1573
+        },
+        {
+          "from": "engine",
+          "ms": 377
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 9,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1447
+        },
+        {
+          "from": "engine",
+          "ms": 1593
+        },
+        {
+          "from": "engine",
+          "ms": 1689
+        },
+        {
+          "from": "engine",
+          "ms": 679
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 10,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1093
+        },
+        {
+          "from": "engine",
+          "ms": 909
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 11,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 737
+        },
+        {
+          "from": "spawn",
+          "ms": 1966
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 12,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 893
+        },
+        {
+          "from": "spawn",
+          "ms": 5531
+        },
+        {
+          "from": "engine",
+          "ms": 392
+        },
+        {
+          "from": "engine",
+          "ms": 506
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 13,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 899
+        },
+        {
+          "from": "engine",
+          "ms": 1319
+        },
+        {
+          "from": "engine",
+          "ms": 1356
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 14,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 206
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 15,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 549
+        },
+        {
+          "from": "engine",
+          "ms": 178
+        },
+        {
+          "from": "engine",
+          "ms": 842
+        },
+        {
+          "from": "engine",
+          "ms": 527
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 16,
+      "kills": [
+        {
+          "from": "spawn",
+          "ms": 1100
+        },
+        {
+          "from": "engine",
+          "ms": 1153
+        },
+        {
+          "from": "engine",
+          "ms": 106
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 17,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1233
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 18,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1683
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 19,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1607
+        },
+        {
+          "from": "spawn",
+          "ms": 3788
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 20,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1627
+        },
+        {
+          "from": "engine",
+          "ms": 170
+        },
+        {
+          "from": "engine",
+          "ms": 893
+        },
+        {
+          "from": "engine",
+          "ms": 41
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 21,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 417
+        },
+        {
+          "from": "spawn",
+          "ms": 1492
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "rehearse",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 22,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 855
+        },
+        {
+          "from": "engine",
+          "ms": 14
+        },
+        {
+          "from": "engine",
+          "ms": 366
+        },
+        {
+          "from": "engine",
+          "ms": 1766
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 23,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 188
+        },
+        {
+          "from": "spawn",
+          "ms": 293
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 24,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1508
+        },
+        {
+          "from": "engine",
+          "ms": 891
+        },
+        {
+          "from": "engine",
+          "ms": 402
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 25,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1056
+        },
+        {
+          "from": "engine",
+          "ms": 343
+        },
+        {
+          "from": "engine",
+          "ms": 854
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 26,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1329
+        },
+        {
+          "from": "engine",
+          "ms": 20
+        },
+        {
+          "from": "engine",
+          "ms": 751
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 27,
+      "kills": [
+        {
+          "from": "spawn",
+          "ms": 1904
+        },
+        {
+          "from": "spawn",
+          "ms": 699
+        },
+        {
+          "from": "engine",
+          "ms": 817
+        },
+        {
+          "from": "engine",
+          "ms": 1387
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 28,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1096
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 29,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1068
+        },
+        {
+          "from": "engine",
+          "ms": 637
+        },
+        {
+          "from": "engine",
+          "ms": 1647
+        },
+        {
+          "from": "engine",
+          "ms": 460
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 30,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 952
+        },
+        {
+          "from": "engine",
+          "ms": 307
+        },
+        {
+          "from": "spawn",
+          "ms": 3762
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "verify_full",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 31,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 945
+        },
+        {
+          "from": "engine",
+          "ms": 1740
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 32,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1729
+        },
+        {
+          "from": "spawn",
+          "ms": 5130
+        },
+        {
+          "from": "spawn",
+          "ms": 1863
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 33,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 707
+        },
+        {
+          "from": "engine",
+          "ms": 1480
+        },
+        {
+          "from": "engine",
+          "ms": 8
+        },
+        {
+          "from": "engine",
+          "ms": 1279
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 34,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 690
+        },
+        {
+          "from": "engine",
+          "ms": 1222
+        },
+        {
+          "from": "engine",
+          "ms": 1
+        },
+        {
+          "from": "engine",
+          "ms": 1622
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "rehearse",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 35,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1640
+        },
+        {
+          "from": "engine",
+          "ms": 1156
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*effect",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "garbage",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 36,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 332
+        },
+        {
+          "from": "engine",
+          "ms": 897
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "verify_full",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 37,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 304
+        },
+        {
+          "from": "engine",
+          "ms": 1293
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "rehearse",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 38,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 958
+        },
+        {
+          "from": "engine",
+          "ms": 577
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "*effect",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 39,
+      "kills": [
+        {
+          "from": "spawn",
+          "ms": 232
+        },
+        {
+          "from": "engine",
+          "ms": 582
+        },
+        {
+          "from": "engine",
+          "ms": 190
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "verify_full",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "profile_column",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          },
+          {
+            "target": "dry_run_plan",
+            "kind": "error",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "model",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "profile_column",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    },
+    {
+      "seed": 40,
+      "kills": [
+        {
+          "from": "engine",
+          "ms": 1380
+        },
+        {
+          "from": "engine",
+          "ms": 411
+        },
+        {
+          "from": "engine",
+          "ms": 1400
+        },
+        {
+          "from": "engine",
+          "ms": 1240
+        }
+      ],
+      "faults": [
+        [
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          },
+          {
+            "target": "apply_op",
+            "kind": "lost_ack",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*effect",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "dry_run_plan",
+            "kind": "garbage",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "*",
+            "kind": "error",
+            "count": 1
+          },
+          {
+            "target": "model",
+            "kind": "hang",
+            "count": 1
+          },
+          {
+            "target": "*",
+            "kind": "hang",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "target": "verify_full",
+            "kind": "error",
+            "count": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

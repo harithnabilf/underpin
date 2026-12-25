@@ -46,7 +46,15 @@ Two model providers sit behind one interface. Without a key, the agents follow w
 
 ### Measured results
 
-{{RESULTS}}
+I ran the migration 40 times on 2,000 rows from fixed seeds, with random tool and model faults, killing the process with SIGKILL at random moments. 80 kills landed. All 40 runs ended with the same table, ledger steps and archive as an uninterrupted run. In 28 cases a step had already committed, and the retry adopted it from the ledger.
+
+With the ledger lookup switched off, the same seeds gave 23 of 40. The other 17 stopped with errors such as "column already exists".
+
+My first attempt at this evaluation passed 39 of 40. A tool hang during the rehearsal waited out a 60-second limit twice. Time limits now depend on the size of the table, and that first log is in the repository too.
+
+I also ran the engine once against a Postgres 16 server, with 20,000 rows, four sessions writing and a fifth holding a lock. I crashed the server in the middle of the backfill. The run reopened the connection and finished. 16,201 app writes succeeded, 10 failed while the server was down, and none failed because of the migration. The slowest write waited 2.0 seconds behind a schema change that was itself waiting for the lock.
+
+The scripts, `scripts/chaos.mjs` and `test/postgres.integration.mjs`, are in the repository, and their raw output is in `docs/results/`.
 
 ### What was hard
 

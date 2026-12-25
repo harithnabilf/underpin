@@ -57,10 +57,12 @@ Last recorded runs:
 | Check | Result |
 | --- | --- |
 | Tests | {{TODO: passed and total, from npm test}} |
-| Chaos runs that ended with correct data | {{TODO: passed and total, from docs/results}} |
-| Kills and faults injected in those runs | {{TODO: from docs/results}} |
+| Chaos runs that ended with correct data | 40 of 40 matched an uninterrupted run ([chaos.md](docs/results/chaos.md)) |
+| Kills in those runs | 80 SIGKILLs, 28 finished steps adopted from the ledger instead of repeated |
+| The same runs with the ledger lookup switched off | 23 of 40 matched. The other 17 stopped with an error |
+| First attempt at this evaluation, before a fix | 39 of 40. A hung rehearsal waited too long ([log](docs/results/chaos-first-attempt.txt)) |
 | Full run, 20,000 rows, in the browser | {{TODO: time and machine, from docs/results}} |
-| Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after the run resumed itself once. 15,410 app writes succeeded, 0 failed because of the migration, 11 failed while the server was down, and the slowest took 2.0 s ([postgres.json](docs/results/postgres.json)) |
+| Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after the run resumed itself once. 16,201 app writes succeeded, 0 failed because of the migration, 10 failed while the server was down, and the slowest took 2.0 s ([postgres.json](docs/results/postgres.json)) |
 | Runs with a live model | Not run. No key was available when this was recorded |
 
 ## Use a live model

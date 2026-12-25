@@ -113,6 +113,10 @@ const gates = createGates({
 async function showResult() {
   try {
     const one = async (sql, p = [runId]) => (await db.query(sql, p)).rows[0];
+    if (!(await hasNewColumns())) {
+      gates.custom(h('h2', {}, 'The table is as it was before the run'), h('p', {}, 'The old column is back, and the new columns, trigger and functions are gone. Start over for a fresh table.'));
+      return;
+    }
     const t = await one('select count(*) as n, count(price_minor) as m from public.products', []);
     const l = await one('select count(*) as steps, count(distinct epoch) as epochs from underpin.ledger where run_id=$1');
     const b = await one("select count(*) as n, coalesce(sum(affected),0) as rows from underpin.ledger where run_id=$1 and step_key like 'backfill:%'");
@@ -258,6 +262,9 @@ async function boot() {
   if (last?.status === 'done') {
     $('run').hidden = true; $('over').hidden = false; document.body.dataset.state = 'done';
     status('This run finished earlier. Everything below is read from the database'); paintPhases('done', 'done'); resultShown = true; await showResult();
+  } else if (last?.status === 'undone') {
+    $('run').hidden = true; $('over').hidden = false; document.body.dataset.state = 'done';
+    status('This run was undone earlier. Start over to run it again'); resultShown = true; await showResult();
   } else if (last) {
     $('run').hidden = true; $('resume').hidden = false; $('over').hidden = false; document.body.dataset.state = 'unfinished';
     status('Unfinished run found in the database');
