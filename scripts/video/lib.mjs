@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '../..');
-export const OUT = process.env.VIDEO_TMP || '/tmp/claude-0/s/448880549621/scratchpad/video';
+export const OUT = process.env.VIDEO_TMP || path.join(ROOT, 'tmp/video');
 // 4190 is on the browsers' blocked port list.
 export const PORT = process.env.PORT || '4191';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

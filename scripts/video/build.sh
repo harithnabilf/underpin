@@ -2,8 +2,8 @@
 # Usage: scripts/video/build.sh [all|mux]   needs ffmpeg, Playwright and Kokoro (see TTS_DIR)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-export VIDEO_TMP="${VIDEO_TMP:-/tmp/claude-0/s/448880549621/scratchpad/video}"
-TTS_DIR="${TTS_DIR:-/tmp/claude-0/s/448880549621/scratchpad/tts}"
+export VIDEO_TMP="${VIDEO_TMP:-$PWD/tmp/video}"
+TTS_DIR="${TTS_DIR:-$PWD/tmp/tts}"
 mkdir -p "$VIDEO_TMP" submission
 if [ "${1:-all}" = all ]; then
   node scripts/video/fill.mjs
