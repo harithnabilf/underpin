@@ -60,13 +60,13 @@ Last recorded runs:
 | Check | Result |
 | --- | --- |
 | Tests | 93 of 93 |
-| Chaos runs that ended with correct data | 40 of 40 matched an uninterrupted run ([chaos.md](docs/results/chaos.md)) |
+| Chaos runs that ended with correct data, 2,000 rows each and no app traffic | 40 of 40 matched an uninterrupted run ([chaos.md](docs/results/chaos.md)) |
 | Kills in those runs | 91 SIGKILLs, 27 finished steps adopted from the ledger instead of repeated |
 | The same runs with the ledger lookup switched off | 23 of 40 matched. The other 17 stopped with an error |
 | The three earlier attempts at this evaluation, while the engine was being fixed | 39 of 40 because a hung rehearsal waited too long ([log](docs/results/chaos-first-attempt.txt)), then 40 of 40, then 39 of 40 because a kill left Postgres's lock file empty ([report](docs/results/chaos-second-attempt.md)) |
-| Full run, 20,000 rows, in the browser | 35 to 37 s over 3 runs, including one kill with about 1 s of downtime and a 5 s wait for the old app to go quiet (4-core Xeon at 2.3 GHz, headless Chromium, [browser.json](docs/results/browser.json)) |
+| Full run, 20,000 rows, in the browser | 35 to 37 s over 3 runs, including one kill that left the database down for about 2 s, and a 5 s wait for the old app to go quiet. The page's usual 120 ms pause between batches was switched off (4-core Xeon at 2.3 GHz, headless Chromium, [browser.json](docs/results/browser.json)) |
 | Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after the run resumed itself once. 19,679 app writes succeeded, 0 failed because of the migration, 16 failed while the server was down, and the slowest took 2.0 s. All 12,370 rows checked still held the last value their app was told was saved ([postgres.json](docs/results/postgres.json)) |
-| Runs with a live model, gpt-oss-120b on Workers AI, 20,000 rows | 3 of 3 finished with the same plan and the same final table as the rule-based run. The model took 49 of the 65 agent turns. The other 16 were all in the second run, where the model's plans failed review four times and the rules took over planning ([live.json](docs/results/live.json), [trace of the first run](docs/results/live-run.txt)) |
+| Command-line runs with a live model, gpt-oss-120b on Workers AI, 20,000 rows | 3 of 3 finished with the same final table as the rule-based run. In two of them the model planned the whole change, and its plan matched the rules' plan. In the second run its plans failed review four times and the rules took over planning. The model took 49 of the 65 agent turns ([live.json](docs/results/live.json), [trace of the first run](docs/results/live-run.txt)) |
 
 All of these except the last row used the rule-based agents.
 
@@ -122,7 +122,7 @@ It handles one table shape and one kind of migration: `products.price` from text
 
 PGlite has a single connection, so the browser demo cannot show several clients waiting on each other's locks. We do not claim proven zero downtime. The final step also holds an exclusive lock while it checks and archives every row, so that pause grows with the table.
 
-The data and the two apps writing to it are simulated. The database, transactions, triggers and constraints are real.
+The data and the two apps writing to it are simulated. We placed the rare price formats after the first 2,000 rows, which are all the surveyor samples, so its first report is always incomplete and the reviewer has something to find. The database, transactions, triggers and constraints are real.
 
 ## Credits
 

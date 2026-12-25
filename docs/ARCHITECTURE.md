@@ -139,16 +139,16 @@ Backfill time depends mostly on row count and batch size. Smaller batches hold r
 
 `contract` is the slow part to watch. It checks every row and archives every old value while holding `ACCESS EXCLUSIVE`, so its duration grows with the table. We chose this because nothing can change between the last check and the drop. A large production table would need another approach, such as copying the archive beforehand and tracking changes to it.
 
-With a live model, agent turns add network time before the first write and at verification. The backfill loop makes no model calls. In two runs on the live demo, the question about `1,250` came 47 and 52 seconds after the start. With the rules it came after 9.
+With a live model, agent turns add network time before the first write and at verification. The backfill loop makes no model calls. In two runs on the live demo, the question about `1,250` came 47 and 52 seconds after the start. With the rules it came after 9 to 12.
 
-Measured with `node scripts/measure.mjs 3`: three runs of 20,000 rows in batches of 500, both apps writing, on a 4-core Xeon at 2.3 GHz, headless Chromium. The times include waiting: batches, both apps and the page's own reads share one connection.
+Measured with `node scripts/measure.mjs 3`: three runs of 20,000 rows in batches of 500, both apps writing, the page's 120 ms pause between batches switched off, on a 4-core Xeon at 2.3 GHz, headless Chromium. The times include waiting: batches, both apps and the page's own reads share one connection.
 
 | Measurement | Result |
 | --- | --- |
 | One backfill batch, median and worst | Median 253 to 265 ms, worst 524 ms |
 | Contract transaction | 296 to 329 ms for the whole tool call, lock included |
 | From "Restore power" to three more batches committed | 3.5 to 3.9 s |
-| Longest gap between successful app requests, with a kill and about 1 s of downtime | 2.6 to 2.8 s |
+| Longest gap between successful app requests, with a kill that left the database down for about 2 s | 2.6 to 2.8 s |
 
 ## Compared with existing tools
 
