@@ -1,0 +1,92 @@
+{
+  "at": "2026-12-25T16:45:55.862Z",
+  "provider": "workers-ai",
+  "model": "@cf/openai/gpt-oss-120b",
+  "rows": 20000,
+  "rulePlan": {
+    "batchSize": 500,
+    "transforms": [
+      "code_prefix",
+      "code_suffix",
+      "comma_decimal",
+      "grouped_integer",
+      "point_decimal",
+      "zero_word"
+    ],
+    "defaultCurrency": "MYR"
+  },
+  "runs": [
+    {
+      "finished": true,
+      "seconds": 49,
+      "planningRounds": 2,
+      "turnsByModel": 11,
+      "turnsByRules": 0,
+      "failedModelCalls": 0,
+      "handovers": 0,
+      "kernelRefusals": 0,
+      "plan": {
+        "batchSize": 500,
+        "transforms": [
+          "code_prefix",
+          "code_suffix",
+          "comma_decimal",
+          "grouped_integer",
+          "point_decimal",
+          "zero_word"
+        ],
+        "defaultCurrency": "MYR"
+      },
+      "samePlanAsRules": true,
+      "sameTableAsRules": true
+    },
+    {
+      "finished": true,
+      "seconds": 113,
+      "planningRounds": 6,
+      "turnsByModel": 22,
+      "turnsByRules": 16,
+      "failedModelCalls": 0,
+      "handovers": 1,
+      "kernelRefusals": 0,
+      "plan": {
+        "batchSize": 500,
+        "transforms": [
+          "code_prefix",
+          "code_suffix",
+          "comma_decimal",
+          "grouped_integer",
+          "point_decimal",
+          "zero_word"
+        ],
+        "defaultCurrency": "MYR"
+      },
+      "samePlanAsRules": true,
+      "sameTableAsRules": true
+    },
+    {
+      "finished": true,
+      "seconds": 70,
+      "planningRounds": 3,
+      "turnsByModel": 16,
+      "turnsByRules": 0,
+      "failedModelCalls": 0,
+      "handovers": 0,
+      "kernelRefusals": 0,
+      "plan": {
+        "batchSize": 500,
+        "transforms": [
+          "code_prefix",
+          "code_suffix",
+          "comma_decimal",
+          "grouped_integer",
+          "point_decimal",
+          "zero_word"
+        ],
+        "defaultCurrency": "MYR"
+      },
+      "samePlanAsRules": true,
+      "sameTableAsRules": true
+    }
+  ]
+}

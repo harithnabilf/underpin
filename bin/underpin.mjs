@@ -77,7 +77,7 @@ function line(e) {
   const known = {
     'run.phase': () => `== ${e.phase} ==`,
     'agent.turn': () => `${e.agent} [${e.provider}] ${e.tool ?? e.action}: ${e.thought ?? ''}`,
-    'agent.finish': () => `${e.agent} [${e.provider}] result ${clip(e.result)}`,
+    'agent.finish': () => `${e.agent} [${e.provider}] result ${clip(e.result, 400)}`,
     'tool.start': () => `${e.agent} > ${e.tool}${step} (attempt ${e.attempt})`,
     'tool.ok': () => `${e.tool} ok in ${Math.round(e.ms)} ms ${clip(e.summary ?? '', 90)}`,
     'tool.adopted': () => `${e.tool} already committed, adopted from the ledger: ${e.key}`,
@@ -149,7 +149,9 @@ async function cmdRun() {
   let model = rules;
   if (flags.live) {
     const { createLive } = await import('../site/src/model/live.js');
-    model = createLive({ endpoint: flags.live, fetch: globalThis.fetch, label: 'Live model' });
+    const health = await fetch(new URL('/api/health', flags.live)).then((r) => r.json(), () => null);
+    if (health && !health.live) console.error('That server has no live model to offer now, so the rules will decide.');
+    model = createLive({ endpoint: flags.live, fetch: globalThis.fetch, label: health?.model ? `Live model ${health.model} on ${health.provider}` : 'Live model' });
   }
   if (!flags.json) {
     console.log(`Agents: ${model.label}. ${seeded ? `Seeded ${rows} synthetic rows.` : 'Using the existing table.'}`);
