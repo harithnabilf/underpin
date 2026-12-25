@@ -29,7 +29,10 @@ export function createGates({ onAnswer, onApprove, onOldApp, isOldAppOn }) {
     return [h('h2', {}, 'Drop the old text column?'),
       h('p', {}, 'This is the exact transaction the kernel will run. If the table, plan or SQL changes first, your approval stops being valid.'),
       h('div', { class: 'gate-cols' },
-        h('pre', { tabindex: 0 }, sql.map(s => s.trim().replace(/;?$/, ';')).join('\n')),
+        h('div', { class: 'gate-left' }, h('pre', { tabindex: 0 }, sql.map(s => s.trim().replace(/;?$/, ';')).join('\n')),
+          h('div', { class: 'gate-row' }, btn('Approve drop', 'approve', () => onApprove(card.hash), true),
+            h('button', { class: 'btn', onclick: () => { put = card.hash; shown = ''; render({ name: 'contract', card }); } }, 'Not now')),
+          h('p', { id: 'gate-warn', class: 'note warn', hidden: !isOldAppOn() }, 'The old app is still writing. Turn it off, or the kernel will refuse.')),
         h('dl', { class: 'facts' },
           fact('Lock', typeof card.lock === 'string' ? card.lock : JSON.stringify(card.lock ?? 'access exclusive')),
           fact('Rows', fmt(card.rows)),
@@ -37,10 +40,7 @@ export function createGates({ onAnswer, onApprove, onOldApp, isOldAppOn }) {
           fact('Dependents', deps.length ? deps.map(word).join(', ') : 'none found'),
           fact('Old app', h('span', { id: 'gate-old' }, ow.recent ? 'was writing when this card was made' : 'quiet when this card was made'), ' ', h('button', { class: 'switch', role: 'switch', id: 'gate-old-app', 'aria-checked': String(isOldAppOn()), onclick: onOldApp }, h('i'), 'Old app')),
           fact('Rehearsal', r.ok == null ? 'no evidence' : `${r.ok ? 'passed' : 'FAILED'} on a copy of ${fmt(r.rows)} rows, ${r.drift ?? 0} drifted. ` + (same ? 'Undo gave back the old column exactly.' : 'Undo did not match the old column.')),
-          fact('Approval', h('code', {}, String(card.hash || '').slice(0, 12)), ', valid for 10 minutes'))),
-      h('div', { class: 'gate-row' }, btn('Approve drop', 'approve', () => onApprove(card.hash), true),
-        h('button', { class: 'btn', onclick: () => { put = card.hash; shown = ''; render({ name: 'contract', card }); } }, 'Not now'),
-        h('span', { id: 'gate-warn', class: 'warn', hidden: !isOldAppOn() }, 'Turn the old app off first. The kernel refuses while it is still writing.'))];
+          fact('Approval', h('code', {}, String(card.hash || '').slice(0, 12)), ', valid for 10 minutes')))];
   }
   function render(gate) {
     const key = gate ? gate.name + (gate.card?.hash || '') : '';

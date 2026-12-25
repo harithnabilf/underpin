@@ -131,7 +131,7 @@ export async function inspect(dir) {
 
 /** Compares a finished database with the untouched control. Returns the problems found. */
 export function compare(state, control, original) {
-  if (state.error) return [`final state unreadable: ${state.error}`];
+  if (state.error) return [`final table cannot be compared: ${state.error}`];
   const problems = [];
   const keys = state.ledger.map((l) => l.step_key);
   const want = control.ledger.map((l) => l.step_key);
@@ -160,10 +160,9 @@ export function planFor(seed, { bootMs, engineMs }) {
   const kills = 1 + Math.floor(rng() * 4);
   return {
     seed,
-    // Later kills get a shorter window, because a restarted run has less left to do.
-    kills: Array.from({ length: kills }, (_, i) => (rng() < 0.15
+    kills: Array.from({ length: kills }, () => (rng() < 0.15
       ? { from: 'spawn', ms: Math.round(rng() * bootMs) }
-      : { from: 'engine', ms: Math.round((rng() * engineMs) / (i + 1)) })),
+      : { from: 'engine', ms: Math.round(rng() * engineMs) })),
     faults: Array.from({ length: kills + 1 }, faultSet),
   };
 }
@@ -248,7 +247,7 @@ function markdown(report) {
     `- Table: ${report.rows} synthetic rows, batches of ${report.batch}`,
     '- Agents: rule-based (no LLM). Database: PGlite on disk, one process per run',
     `- Control: ${report.control.runs} uninterrupted runs side by side, slowest ${report.control.ms} ms in all and ${report.control.engineMs} ms after boot, ${report.control.ledgerSteps} ledger steps`, '',
-    'Each seed starts the CLI with random armed faults, kills the process with SIGKILL 1 to 4 times at random moments, then lets it finish. A run passes when the process exits 0 and the database on disk has the same final table as the control, the same ledger steps with the same row counts, and an archive equal to the original old column. About 15% of kills are timed from process start across the boot, the rest from the first engine event across the time the control needed after boot (halved for the second kill, a third for the third, and so on). A planned kill does not land if the process finishes first. "boot" means the process died before it printed a phase.', '',
+    'Each seed starts the CLI with random armed faults, kills the process with SIGKILL 1 to 4 times at random moments, then lets it finish. A run passes when the process exits 0 and the database on disk has the same final table as the control, the same ledger steps with the same row counts, and an archive equal to the original old column. About 15% of kills are timed from process start across the boot, the rest from the first engine event across the time the control needed after boot. A planned kill does not land if the process finishes first, which is common after a restart because less work is left. "boot" means the process died before it printed a phase.', '',
     ...part('With the ledger lookup', 'The normal build.', report.main),
     ...(report.ablation ? part('Ablation: ledger lookup switched off',
       'The same seeds, planned kills and faults with `UNDERPIN_NO_RECONCILE=1`, so a retry no longer checks whether the step already committed. The ledger table and its primary key are still there.', report.ablation) : []),

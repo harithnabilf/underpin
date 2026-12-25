@@ -23,7 +23,11 @@ export function createField({ canvas, legend, card, readRow }) {
     if (!n || r.width < 10 || r.height < 10) return null;
     const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.floor(r.width * dpr), H = Math.floor(r.height * dpr);
     // Fill the whole rectangle: pick the column count whose cells are closest to square.
-    const cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols);
+    const ideal = Math.max(1, Math.round(Math.sqrt(n * W / H)));
+    let cols = ideal;
+    // A nearby exact divisor avoids a ragged last line.
+    for (let d = 0; d < ideal * .22; d++) { if (n % (ideal + d) === 0) { cols = ideal + d; break; } if (n % (ideal - d) === 0) { cols = ideal - d; break; } }
+    const rows = Math.ceil(n / cols);
     return { W, H, cols, rows, dpr, cw: W / cols, ch: H / rows };
   }
   function draw() {

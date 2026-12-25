@@ -31,7 +31,7 @@ export function initConsole(db, hasOldColumn) {
   $('sql-form').addEventListener('submit', e => { e.preventDefault(); run(); });
   $('drawer-tab').addEventListener('click', () => {
     const body = $('drawer-body'), open = body.hidden;
-    body.hidden = !open; $('drawer-tab').setAttribute('aria-expanded', String(open));
+    body.hidden = !open; $('drawer').classList.toggle('open', open); $('drawer-tab').setAttribute('aria-expanded', String(open));
     if (open) { $('sql').focus({ preventScroll: true }); $('drawer').scrollIntoView({ block: 'nearest' }); }
   });
 }

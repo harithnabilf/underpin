@@ -69,7 +69,7 @@ function repaint(flashChanged = false) {
 setInterval(() => { if (ready && !document.hidden) repaint(); }, 600);
 
 function paintPhases(phase, state) {
-  const at = state === 'done' ? PHASES.length : PHASES.indexOf(PHASE_ALIAS[phase] || phase);
+  const at = state === 'done' || phase === 'done' ? PHASES.length : PHASES.indexOf(PHASE_ALIAS[phase] || phase);
   const b = snap.batches;
   $('phases').replaceChildren(...PHASES.map((p, i) => h('li', { class: i < at ? 'past' : i === at ? 'now' : '', 'aria-current': i === at ? 'step' : null }, p[0].toUpperCase() + p.slice(1), p === 'backfill' && i === at && b?.total ? h('span', {}, ` ${b.done}/${b.total}`) : '')));
 }
@@ -81,7 +81,7 @@ function describe() {
   if (s.status === 'waiting') return s.gate?.name === 'ambiguous' ? 'Waiting for you: how should these prices be read?' : 'Waiting for you: approve or hold the drop';
   if (s.status === 'done') return 'Done. The old column is gone and can still be brought back';
   if (s.status === 'failed') return `Stopped: ${s.error?.message || s.error || 'unknown error'}`;
-  if (s.status === 'running') return ({ survey: 'Reading the table', plan: 'Choosing how to read each price shape', review: 'Dry run of the plan over every row', ask: 'Checking what needs a person', rehearse: 'Rehearsing the whole change on a copy, undo included', expand: 'Adding the new columns and the sync trigger', backfill: `Backfilling${s.batches?.total ? `, batch ${s.batches.done} of ${s.batches.total}` : ''}`, verify: 'Comparing every row', constrain: 'Adding the pair check', approve: 'Preparing the approval card', contract: 'Dropping the old column' })[s.phase] || 'Running';
+  if (s.status === 'running') return ({ survey: 'Reading the table', plan: 'Choosing how to read each price shape', review: 'Dry run of the plan over every row', ask: 'Checking what needs a person', rehearse: 'Rehearsing the whole change on a copy, undo included', expand: 'Adding the new columns and the sync trigger', backfill: `Backfilling${s.batches?.total ? `, batch ${s.batches.done} of ${s.batches.total}` : ''}`, verify: 'Comparing every row', constrain: 'Adding the pair check', approve: 'Preparing the approval card', contract: apps.old ? 'The old app is still writing, so the kernel holds the drop. Turn it off to continue' : 'Checking every row, then dropping the old column', done: 'Finishing' })[s.phase] || 'Running';
   return null;
 }
 function update() {
@@ -119,7 +119,7 @@ async function showResult() {
       h('dl', { class: 'facts' },
         fact('Rows', `${fmt(t.n)} in the table, ${fmt(t.m)} with a price pair, ${fmt(t.n - t.m)} left for a person`),
         fact('Ledger', `${plural(l.steps, 'step')}, one entry each. ${plural(b.n, 'backfill batch', 'backfill batches')} changed ${plural(b.rows, 'row')}`),
-        fact('Interruptions', `${plural(n('db.dead'), 'database kill')}, ${plural(n('tool.adopted'), 'committed step')} adopted instead of run twice, ${n('tool.retry') === 1 ? '1 retry' : fmt(n('tool.retry')) + ' retries'} (from the saved trace)`),
+        fact('Interruptions', `${plural(n('plug.pulled'), 'database kill')}, ${plural(n('tool.adopted'), 'committed step')} adopted instead of run twice, ${n('tool.retry') === 1 ? '1 retry' : fmt(n('tool.retry')) + ' retries'} (from the saved trace)`),
         fact('Archive', `${plural(a.n, 'old value')} kept`)),
       gone ? h('div', { class: 'gate-row' }, h('button', { class: 'btn', 'data-testid': 'undo', onclick: async e => {
         e.currentTarget.disabled = true;
@@ -177,7 +177,7 @@ function onDbState(state) {
 }
 async function plug() {
   const b = $('plug');
-  if (db.isOpen) { await db.kill(); say('The database process was terminated in the middle of whatever it was doing.'); return; }
+  if (db.isOpen) { trace.emit('plug.pulled'); await db.kill(); say('The database process was terminated in the middle of whatever it was doing.'); return; }
   b.disabled = true; reviving = true; update();
   try {
     const t = performance.now(); await db.open();

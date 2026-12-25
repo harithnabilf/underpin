@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '../..');
 export const OUT = process.env.VIDEO_TMP || '/tmp/claude-0/s/448880549621/scratchpad/video';
-export const PORT = process.env.PORT || '4190';
+// 4190 is on the browsers' blocked port list.
+export const PORT = process.env.PORT || '4191';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -37,7 +38,7 @@ export function loadScenes() {
 
 export async function serve() {
   const child = spawn('node', [path.join(ROOT, 'scripts/serve.mjs')], { cwd: ROOT, env: { ...process.env, PORT }, stdio: 'inherit' });
-  const url = `http://localhost:${PORT}/`;
+  const url = `http://127.0.0.1:${PORT}/`;
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(url)).ok) return { url, stop: () => child.kill() }; } catch { /* not up yet */ }
     await sleep(200);

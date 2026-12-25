@@ -5,6 +5,8 @@ const err = e => typeof e === 'string' ? e : e?.message || JSON.stringify(e ?? '
 const short = (v, n = 150) => { const s = typeof v === 'string' ? v : JSON.stringify(v) ?? ''; return s.length > n ? s.slice(0, n) + '...' : s; };
 const FAULT = { error: 'error', hang: 'hang', lost_ack: 'lost acknowledgement', garbage: 'garbage reply' };
 
+/** Tool summaries arrive as compact JSON; people read them better without the punctuation. */
+const tidy = s => short(s, 400).replace(/"(digest|key)":"[^"]*"?,?/g, '').replace(/["{}]/g, '').replace(/([:,])(?=\S)/g, '$1 ').replace(/,\s*$/, '').slice(0, 170);
 function callName(e) {
   const op = e.args?.op;
   if (!op) return e.tool;
@@ -19,7 +21,7 @@ export function createTraceView(root) {
 
   function open(who, provider) {
     if (group?.who === who) return group;
-    const el = h('section', { class: 'grp' }, h('h3', {}, NAMES[who] || who, provider && h('small', {}, provider)));
+    const el = h('section', { class: 'grp' }, h('h3', {}, NAMES[who] || who, provider && h('small', {}, provider === 'rules' ? 'rule-based' : provider)));
     root.querySelector('.empty')?.remove();
     root.append(el);
     while (root.children.length > 160) root.firstChild.remove();
@@ -35,9 +37,9 @@ export function createTraceView(root) {
     open(who);
     // A run of clean batches is one line, so incidents stay visible.
     if (isBatch && batch && !batch.incident && batch.finished) {
-      c = batch; c.finished = false; c.n++; c.name = `backfill ${c.from}-${op.to}`;
+      c = batch; c.finished = false; c.n++; c.prevTo = c.to; c.to = op.to; c.at = op.from; c.name = `backfill ${c.from}-${op.to}`;
     } else {
-      c = { el: h('div', { class: 'call plain' }), name: callName(e), n: 1, from: op?.from, total: 0, incs: [], sum: '', finished: false };
+      c = { el: h('div', { class: 'call plain' }), name: callName(e), n: 1, from: op?.from, to: op?.to, total: 0, incs: [], sum: '', finished: false };
       group.el.append(c.el);
     }
     batch = isBatch ? c : null;
@@ -54,8 +56,8 @@ export function createTraceView(root) {
     const c = calls.get(e.tool);
     if (!c) return line(e.agent || 'operator', text, 'rec ' + kind);
     if (batch === c && c.n > 1 && !c.incident) { // split the failing batch out of the clean run
-      c.n--; c.finished = true; paint(c);
-      const d = { el: h('div', { class: 'call rec' }), name: c.name.replace(/\d+-(\d+)$/, `batch ending $1`), n: 1, total: 0, incs: [], sum: '', finished: false };
+      c.n--; c.finished = true; c.name = `backfill ${c.from}-${c.prevTo}`; paint(c);
+      const d = { el: h('div', { class: 'call rec' }), name: `backfill ${c.at}-${c.to}`, n: 1, total: 0, incs: [], sum: '', finished: false };
       c.el.after(d.el); calls.set(e.tool, d); batch = null;
       return note(d, text, kind);
     }
@@ -73,7 +75,7 @@ export function createTraceView(root) {
     'agent.turn': e => { const g = open(e.agent, e.provider); batch = null; if (e.thought) g.el.append(h('p', { class: 'thought plain' }, e.thought)); },
     'agent.finish': e => { const r = e.result || {}; line(e.agent, r.verdict ? `Verdict: ${r.verdict}${r.note ? '. ' + r.note : ''}` : 'Finished: ' + short(r.transforms ? r.transforms.join(', ') : r.column ? `column ${r.column}, key ${r.key}, default ${r.defaultCurrency}` : r)); },
     'tool.start': e => startCall(e),
-    'tool.ok': e => { const c = calls.get(e.tool) || startCall(e); c.finished = true; c.total += e.ms || 0; c.sum = e.summary ? short(e.summary) : ''; if (c.incident && !c.adopted) c.incs.push([`Recovered on attempt ${e.attempt ?? c.incs.length + 1}`, 'good']); paint(c); },
+    'tool.ok': e => { const c = calls.get(e.tool) || startCall(e); c.finished = true; c.total += e.ms || 0; c.sum = e.summary ? tidy(e.summary) : ''; if (c.incident && !c.adopted) c.incs.push([`Recovered on attempt ${e.attempt ?? c.incs.length + 1}`, 'good']); paint(c); },
     'tool.fail': e => incident(e, `${e.kind === 'timeout' ? 'Timed out' : 'Failed'}: ${short(err(e.error), 200)}`, 'bad'),
     'tool.retry': e => incident(e, `Retrying in ${ms(e.inMs)}`, ''),
     'tool.adopted': e => { incident(e, `Already in the ledger (${e.key}). Adopted, not run again`, 'good'); const c = calls.get(e.tool); if (c) { c.adopted = c.finished = true; paint(c); } },
@@ -88,10 +90,11 @@ export function createTraceView(root) {
     'approval.request': () => {},
     'approval.granted': e => line('you', e.gate === 'contract' ? 'Approved the drop' : `Answered: ${e.gate}`),
     'approval.void': e => line('kernel', `Approval voided: ${short(e.reason)}`, 'rec bad'),
+    'plug.pulled': () => line('you', 'Pulled the plug on the database', 'rec'),
     'db.dead': () => { for (const c of calls.values()) if (!c.finished) { c.finished = true; note(c, 'Cut off when the database died', 'bad'); } line('kernel', 'Database process is gone. Waiting for it to return', 'rec bad'); },
     'db.open': e => line('kernel', `Database is back${e.ms != null ? `, down for ${ms(e.ms)}` : ''}`, 'rec good'),
     'fault.armed': e => line('you', `Armed: ${FAULT[e.kind] || e.kind}${e.count > 1 ? ` x${e.count}` : ''}`, 'rec'),
-    'fault.fired': e => line('you', `Fault hit ${e.tool || e.target}: ${FAULT[e.kind] || e.kind}`, 'rec'),
+    'fault.fired': e => { const t = e.tool || e.target; t !== 'model' && calls.get(t)?.finished === false ? incident({ tool: t }, `Your fault: ${FAULT[e.kind] || e.kind}`, 'bad') : line('you', `Your fault hit ${t === 'model' ? 'the model' : t}: ${FAULT[e.kind] || e.kind}`, 'rec bad'); },
   };
   return {
     add(e) { on[e.type]?.(e); if (stick) root.scrollTop = root.scrollHeight; },
