@@ -406,10 +406,9 @@ export function createRun({
     if (done.has('contract:drop')) return 'done';
     if (done.has('constrain:validate')) return 'approve';
     if (done.has('constrain:add')) return 'constrain:validate';
-    if (done.has('expand:trigger')) return 'backfill';
-    if (done.has('expand:functions')) return 'expand:trigger';
-    if (done.has('expand:add_columns')) return 'expand:functions';
-    return [...done].some((k) => k.startsWith('rehearse:')) ? 'expand:add_columns' : 'survey';
+    if (done.has('expand:add_columns')) return 'backfill';
+    if (done.has('expand:functions')) return 'expand:add_columns';
+    return [...done].some((k) => k.startsWith('rehearse:')) ? 'expand:functions' : 'survey';
   }
 
   async function drive() {
@@ -424,14 +423,14 @@ export function createRun({
     await memo('plan:final', async () => ctx.plan);
     let done = await ledgerKeys();
     ctx.rows = Number((await db.query('select count(*)::int as n from public.products')).rows[0].n);
-    if (!done.has('expand:add_columns')) await phase('rehearse');
+    if (!done.has('expand:functions')) await phase('rehearse');
     const rehearsal = await memo('rehearsal', () => runtime.call('operator', 'rehearse', ctx.plan, ctx));
     set({ rehearsal });
     if (!rehearsal.ok) throw new Error(`The rehearsal did not come back clean: ${rehearsal.drift} rows differed`);
     if (!done.has('contract:drop')) {
-      if (!done.has('expand:trigger')) {
+      if (!done.has('expand:add_columns')) {
         await phase('expand');
-        for (const [key, type] of [['expand:add_columns', 'add_columns'], ['expand:functions', 'create_parse_functions'], ['expand:trigger', 'create_sync_trigger']]) {
+        for (const [key, type] of [['expand:functions', 'create_parse_functions'], ['expand:add_columns', 'add_columns']]) {
           checkpoint();
           if (!done.has(key)) await operate({ type });
         }
@@ -505,7 +504,7 @@ export function createRun({
     for (;;) {
       try {
         const done = await ledgerKeys();
-        if (!done.has('expand:add_columns')) throw new Error('Nothing has been changed yet, so there is nothing to undo');
+        if (!done.has('expand:functions')) throw new Error('Nothing has been changed yet, so there is nothing to undo');
         // A second undo, after the old column is back, also takes the new columns away.
         type ??= done.has('contract:drop') && !done.has('undo:contract') ? 'undo_contract' : 'rollback_expand';
         await claim(true);

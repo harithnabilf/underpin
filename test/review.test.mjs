@@ -226,3 +226,19 @@ test('the last request wins: start, stop, start, stop ends stopped', async () =>
   assert.match(started.error, /undone/);
   await db.close();
 });
+
+test('a new-app write that lands the moment the columns appear is not overwritten by the backfill', async () => {
+  const { db, trace, make, one } = await setup();
+  const tx = db.tx;
+  db.tx = async (statements) => {
+    const out = await tx(statements);
+    if (statements.some((s) => /alter table public\.products add column price_minor/.test(s.sql))) {
+      await db.query("update public.products set price_minor = 4242, price_currency = 'MYR' where id = 900");
+    }
+    return out;
+  };
+  assert.equal((await make().start()).status, 'done');
+  assert.ok(trace.events.some((e) => e.type === 'run.done'));
+  assert.deepEqual(await one('select price_minor, price_currency from public.products where id = 900'), { price_minor: 4242, price_currency: 'MYR' });
+  await db.close();
+});

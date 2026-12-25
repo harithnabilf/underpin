@@ -23,7 +23,7 @@ async function fresh(rows = N) {
   await db.query("insert into underpin.runs (run_id, epoch) values ('r1', 1)");
 }
 async function expand() {
-  for (const type of ['add_columns', 'create_parse_functions', 'create_sync_trigger']) await apply({ type });
+  for (const type of ['create_parse_functions', 'add_columns']) await apply({ type });
 }
 async function backfill(rows = N) {
   for (let from = 1; from <= rows; from += 200) await apply({ type: 'backfill_batch', from, to: Math.min(rows, from + 199) });
@@ -119,7 +119,6 @@ test('a repeated DDL step fails without the ledger', async () => {
   await fresh(); await expand();
   await db.query('delete from underpin.ledger');
   await assert.rejects(apply({ type: 'add_columns' }), { code: '42701' });
-  await assert.rejects(apply({ type: 'create_sync_trigger' }), { code: '42710' });
   assert.equal((await one('select count(*)::int as n from underpin.ledger')).n, 0);
 });
 
@@ -181,7 +180,7 @@ test('the same operations run on a rehearsal clone without touching the ledger',
   await db.exec('create schema underpin_rehearsal; create table underpin_rehearsal.products (like public.products including all); insert into underpin_rehearsal.products select * from public.products;');
   const c = { ...ctx, schema: 'underpin_rehearsal' };
   const before = await everything();
-  const ops = [{ type: 'add_columns' }, { type: 'create_parse_functions' }, { type: 'create_sync_trigger' }, { type: 'backfill_batch', from: 1, to: N },
+  const ops = [{ type: 'create_parse_functions' }, { type: 'add_columns' }, { type: 'backfill_batch', from: 1, to: N },
     { type: 'add_pair_check' }, { type: 'validate_pair_check' }, { type: 'contract', approvalHash: 'none', quietMs: 0 }, { type: 'undo_contract' }];
   for (const op of ops) await apply(op, c);
   const diff = await db.query('select id from public.products p join underpin_rehearsal.products r using (id) where p.price is distinct from r.price');
@@ -192,7 +191,7 @@ test('the same operations run on a rehearsal clone without touching the ledger',
 });
 
 test('operations outside the closed set are refused before any SQL exists', () => {
-  assert.equal(OP_TYPES.length, 10);
+  assert.equal(OP_TYPES.length, 9);
   const bad = [
     [{ type: 'drop_table' }], [{ type: 'constructor' }], [{ type: 'add_columns', sql: 'x' }], [{ type: 'backfill_batch', from: 1, to: '9; drop' }],
     [{ type: 'backfill_batch', from: 9, to: 1 }], [{ type: 'add_columns' }, { ...ctx, table: 'products; drop' }], [{ type: 'add_columns' }, { ...ctx, schema: 'A' }],

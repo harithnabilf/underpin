@@ -116,9 +116,8 @@ These are the Postgres locks taken on `products` for each operation. Every opera
 
 | Operation | Strongest table lock | What it blocks |
 | --- | --- | --- |
-| `add_columns` | `ACCESS EXCLUSIVE` | Reads and writes, for a catalog change with no table rewrite |
+| `add_columns`, with the sync trigger in the same transaction | `ACCESS EXCLUSIVE` | Reads and writes, for a catalog change with no table rewrite |
 | `create_parse_functions` | None on the table | Nothing on the table |
-| `create_sync_trigger` | `SHARE ROW EXCLUSIVE` | Writes, for a catalog change |
 | `backfill_batch` | `ROW EXCLUSIVE` | Other writes to the rows in that batch until it commits |
 | `add_pair_check` | `ACCESS EXCLUSIVE` | Reads and writes, briefly. `NOT VALID` skips the scan. |
 | `validate_pair_check` | `SHARE UPDATE EXCLUSIVE` | Other schema changes. Reads and writes continue during the scan. |

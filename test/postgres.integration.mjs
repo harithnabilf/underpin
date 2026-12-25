@@ -53,6 +53,7 @@ trace.subscribe((e) => {
 
 // Four sessions write through the old and new columns for the whole run.
 const apps = { oldOk: 0, newOk: 0, failed: 0, failedWhileServerDown: 0, maxMs: 0, errors: {} };
+const acknowledged = new Map();
 let writing = true;
 let oldApp = true;
 let crashed = false;
@@ -67,16 +68,21 @@ const hasNew = async () => pool.query("select 1 from information_schema.columns 
   .then((r) => r.rowCount > 0, () => false);
 const writer = async (n) => {
   for (let i = 0; writing; i++) {
-    const id = 1 + ((i * 7919 + n * 104729) % ROWS);
+    // Each writer owns every fourth id, so the last value it was told was saved must still be there at the end.
+    const id = 1 + n + 4 * ((i * 7919) % Math.floor(ROWS / 4));
     const useNew = n % 2 === 1;
     if (useNew ? !(await hasNew()) : !oldApp) { await new Promise((r) => setTimeout(r, 20)); continue; }
     const t = Date.now();
     try {
-      if (useNew) await pool.query("update public.products set price_minor=$1, price_currency='MYR' where id=$2", [100 + (i % 5000), id]);
+      const minor = useNew ? 100 + (i % 5000) : (1 + (i % 90)) * 100 + 50;
+      if (useNew) await pool.query("update public.products set price_minor=$1, price_currency='MYR' where id=$2", [minor, id]);
       else await pool.query('update public.products set price=$1 where id=$2', [`RM ${1 + (i % 90)}.50`, id]);
+      acknowledged.set(id, minor);
       apps[useNew ? 'newOk' : 'oldOk']++;
       apps.maxMs = Math.max(apps.maxMs, Date.now() - t);
     } catch (e) {
+      // A write that failed on a lost connection may or may not have committed, so its row proves nothing.
+      acknowledged.delete(id);
       const down = /^(08|57P0)|ECONN|EPIPE/.test(e.code ?? '') || /connection/i.test(e.message);
       apps[down ? 'failedWhileServerDown' : 'failed']++;
       if (down) await new Promise((r) => setTimeout(r, 50));
@@ -95,6 +101,8 @@ await Promise.all(writers);
 
 const lockTimeouts = trace.events.filter((e) => e.type === 'tool.fail' && /lock timeout|55P03/i.test(`${e.error} ${e.kind}`));
 const cols = (await db.query("select column_name from information_schema.columns where table_schema='public' and table_name='products' order by 1")).rows.map((r) => r.column_name);
+const final = new Map((await db.query('select id, price_minor, price_currency from public.products')).rows.map((r) => [r.id, r]));
+const lost = [...acknowledged].filter(([id, minor]) => final.get(id)?.price_minor !== minor || final.get(id)?.price_currency !== 'MYR');
 const [{ n: dup }] = (await db.query('select count(*)::int - count(distinct step_key)::int as n from underpin.ledger where run_id=$1', ['pg-1'])).rows;
 const contractMs = trace.events.filter((e) => e.type === 'tool.ok' && e.tool === 'apply_op').at(-1)?.ms;
 const result = {
@@ -102,13 +110,15 @@ const result = {
   seconds: (Date.now() - started) / 1000, connections: 'engine pool plus 4 writers plus 1 blocker',
   serverCrashes: crashed ? 1 : 0, timesTheRunSawTheDatabaseGone: trace.events.filter((e) => e.type === 'db.dead').length, epochs: crew.snapshot().epoch,
   lockTimeoutsWhileBlocked: lockTimeouts.length, blockerHeldMs: released - blockedAt,
-  writes: apps, lastOperationMs: contractMs, ledgerDuplicates: dup, finalColumns: cols,
+  writes: apps, rowsCheckedForLostWrites: acknowledged.size, lostWrites: lost.length, lastOperationMs: contractMs, ledgerDuplicates: dup, finalColumns: cols,
 };
 console.log(JSON.stringify(result, null, 2));
 assert.equal(result.status, 'done');
 assert.ok(!cols.includes('price') && cols.includes('price_minor'));
 assert.ok(lockTimeouts.length >= 1, 'the held lock should make at least one DDL attempt time out');
 assert.equal(dup, 0);
+assert.ok(acknowledged.size > 1000);
+assert.deepEqual(lost.slice(0, 5), []);
 mkdirSync('docs/results', { recursive: true });
 writeFileSync('docs/results/postgres.json', `${JSON.stringify(result, null, 2)}\n`);
 await blocker.end().catch(() => {});

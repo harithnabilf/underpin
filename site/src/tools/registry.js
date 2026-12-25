@@ -89,7 +89,7 @@ async function runRehearsal(args, ctx) {
   const digest = async () => (await db.query(digestSql(clone))).rows[0].digest;
   const { rows: [span] } = await db.query(`select count(*)::int as rows from ${clone}`);
   const oldDigestBefore = await digest();
-  for (const type of ['add_columns', 'create_parse_functions', 'create_sync_trigger']) await step({ type });
+  for (const type of ['create_parse_functions', 'add_columns']) await step({ type });
   for (const { from, to } of await batchRanges(db, clone, Math.max(args.batchSize, 5000))) {
     await step({ type: 'backfill_batch', from, to });
   }

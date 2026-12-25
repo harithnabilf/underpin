@@ -21,7 +21,6 @@ const shape = (props = {}) => ({
 const OP_SCHEMAS = {
   add_columns: shape(),
   create_parse_functions: shape(),
-  create_sync_trigger: shape(),
   backfill_batch: shape({ from: id, to: id }),
   add_pair_check: shape(),
   validate_pair_check: shape(),
@@ -137,13 +136,18 @@ const pairDrift = (t) => `(price_minor, price_currency) is distinct from (${t.f(
 
 /** Each builder returns `effect` (plain statements) and optionally `counted` (a data statement whose rows the ledger records). */
 const BUILDERS = {
+  // One transaction for both. If the columns existed first, a new-app write could land before the trigger
+  // and the backfill would overwrite it with the old text.
   add_columns: (op, ctx, t) => ({
     key: 'expand:add_columns',
-    title: 'Add price_minor and price_currency',
-    effect: [plain(`alter table ${t.rel} add column price_minor bigint, add column price_currency text`)],
+    title: 'Add price_minor and price_currency, already in step with the old column',
+    effect: [
+      `alter table ${t.rel} add column price_minor bigint, add column price_currency text`,
+      triggerFnSql(t), ...(t.rehearsal ? [] : [logFnSql(t)]), ...triggerSqls(t),
+    ].map((sql) => plain(sql)),
     lock: 'ACCESS EXCLUSIVE',
     lockNote: 'Held for a moment. Both columns start empty, so Postgres changes the catalog and rewrites no rows.',
-    reversible: true, risk: 'low',
+    reversible: true, risk: 'medium',
   }),
   create_parse_functions: (op, ctx, t) => {
     const plan = requirePlan(ctx);
@@ -157,14 +161,6 @@ const BUILDERS = {
       reversible: true, risk: 'low',
     };
   },
-  create_sync_trigger: (op, ctx, t) => ({
-    key: 'expand:trigger',
-    title: 'Keep old and new columns in step',
-    effect: [triggerFnSql(t), ...(t.rehearsal ? [] : [logFnSql(t)]), ...triggerSqls(t)].map((sql) => plain(sql)),
-    lock: 'SHARE ROW EXCLUSIVE',
-    lockNote: 'Writers wait for a moment while the trigger is added. Readers do not.',
-    reversible: true, risk: 'medium',
-  }),
   backfill_batch: (op, ctx, t) => {
     if (op.to < op.from) fail(['to must not be below from']);
     return {
