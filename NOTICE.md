@@ -34,14 +34,14 @@ PostgreSQL is Portions Copyright (c) 1996-2026, The PostgreSQL Global Developmen
 
 ## Optional hosted models
 
-No live model was called while making this entry. The default model for each provider is set in `worker/index.js`, and `MODEL` overrides it.
+The live demo uses OpenAI's open-weight model [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) (Apache License 2.0), hosted by Cloudflare Workers AI. The other providers are optional and were only tested with stubbed replies. The default model for each is set in `worker/index.js`, and `MODEL` overrides it.
 
 | Provider | Default model |
 | --- | --- |
 | Groq | `openai/gpt-oss-120b` |
 | Google Gemini | `gemini-flash-latest` |
 | Mistral | `mistral-small-latest` |
-| Cloudflare Workers AI | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
+| Cloudflare Workers AI | `@cf/openai/gpt-oss-120b` |
 
 Each service, and the model chosen on it, has its own terms.
 

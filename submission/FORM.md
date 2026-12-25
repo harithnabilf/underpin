@@ -1,6 +1,6 @@
 # Devpost form: Zyrelyx Global AI Hackathon
 
-Paste each block into the matching field. Items in `<angle brackets>` are links the laptop session fills in.
+Paste each block into the matching field. Only the YouTube link is still open.
 
 ## Project name
 
@@ -42,9 +42,13 @@ Each change commits in the same transaction as its row in a ledger table. After 
 
 A failed call is retried with a growing delay. After three failures in a row the tool is paused for three seconds, and the profiling tool has a simpler substitute. Each restart takes a new number, and a process holding an older number cannot write. Before the drop, every row is checked again under the table lock.
 
-Two model providers sit behind one interface. Without a key, the agents follow written rules and the page says so. If the server has a key, the page starts with the live model and a checkbox switches back to the rules. I have not run the live model yet, so every result below comes from the rules.
+Two kinds of agents sit behind one interface. On the live demo they start on a language model, gpt-oss-120b on Cloudflare Workers AI. A checkbox switches to agents that follow written rules, with no language model. The page always shows which kind is deciding. If the model fails, breaks its contract or runs out of its daily calls, the rules take over and the trace says so. The demo video shows the rule-based agents.
 
 ### Measured results
+
+With the live model, I recorded three full runs on 20,000 rows. All three finished with the same plan and the same final table as the rule-based run. The model took 49 of the 65 agent turns. The other 16 were all in the second run, where the model's plans failed review four times and the rules took over planning. Three runs are too few to give a success rate.
+
+Every other result below comes from the rule-based agents.
 
 I ran the migration 40 times on 2,000 rows from fixed seeds, with random tool and model faults, killing the process with SIGKILL at random moments. 91 kills landed. All 40 runs ended with the same table, ledger steps and archive as an uninterrupted run. In 27 cases a step had already committed, and the retry adopted it from the ledger.
 
@@ -64,11 +68,13 @@ The sync trigger also caused trouble. It copies changes between the old and new 
 
 Review agents that had not built the code found several real bugs. In one, a kill at the wrong moment let an old approval cover a later request to drop the column. The engine tests now include that case and most of the others.
 
+The first runs with real models also failed in ways the stubbed tests had not. Some models wrote the tool's name where the action belongs, and gpt-oss sent its result without the turn around it. The server now sends the contract as a JSON Schema, and both cases are in the tests.
+
 One bug got past the reviews and the kill evaluation, which runs without app traffic. In a draft of the demo video, one row turned red before anything had been corrupted. The new columns appeared a moment before the trigger that keeps them in step, so a write from the new app in that gap was overwritten by the backfill. The columns and the trigger now arrive in one transaction, and a test writes at exactly that moment.
 
 ### Limits
 
-It handles one kind of migration on one table shape. The browser database has a single connection, so it cannot show lock contention, and I have not proven zero downtime. The final drop holds an exclusive lock while it checks and archives every row, so it takes longer on bigger tables. The sample data and the two apps are synthetic. The rule-based agents are not a language model, and their results say nothing about how well a live model would plan.
+It handles one kind of migration on one table shape. The browser database has a single connection, so it cannot show lock contention, and I have not proven zero downtime. The final drop holds an exclusive lock while it checks and archives every row, so it takes longer on bigger tables. The sample data and the two apps are synthetic. The live demo has a daily limit on model calls, and past it the rule-based agents decide. Those are not a language model, and their results say nothing about how well a live model would plan.
 
 ### What is next
 
@@ -76,12 +82,12 @@ More column types, archiving in batches before the final lock, and separate data
 
 ## Built with (tags)
 
-postgresql, pglite, webassembly, javascript, node.js, web-workers, indexeddb, cloudflare-workers, playwright, claude-code
+postgresql, pglite, webassembly, javascript, node.js, web-workers, indexeddb, cloudflare-workers, workers-ai, durable-objects, gpt-oss, playwright, claude-code
 
 ## Try it out links
 
-- Live demo: `<live URL>`
-- Source code: `<public repo URL>`
+- Live demo: https://underpin.harithnabilf.workers.dev
+- Source code: https://github.com/harithnabilf/underpin
 
 ## Video
 
@@ -93,7 +99,7 @@ Thumbnail `submission/thumb.png` (3:2), then `submission/screenshot-1.png`, `scr
 
 ## Third-party libraries, APIs, models and AI use
 
-Libraries and assets in the product: PGlite 0.6.4 (Apache-2.0), which contains PostgreSQL 19; the Archivo and Martian Mono typefaces (SIL OFL 1.1). Optional, for running against an external database: node-postgres `pg` (MIT). The live provider is off unless a key is set. Its default models are openai/gpt-oss-120b on Groq, gemini-flash-latest on Google Gemini, mistral-small-latest on Mistral, and Llama 3.3 70B Instruct on Cloudflare Workers AI. Recording and measuring: Playwright with Chromium, and FFmpeg. The narration is synthetic, made with Kokoro-82M (Apache-2.0) through kokoro-onnx, which uses ONNX Runtime, phonemizer, eSpeak NG and soundfile. Sample data is generated by the project.
+Libraries and assets in the product: PGlite 0.6.4 (Apache-2.0), which contains PostgreSQL 19; the Archivo and Martian Mono typefaces (SIL OFL 1.1). Optional, for running against an external database: node-postgres `pg` (MIT). The live demo runs on Cloudflare Workers, with a Durable Object counting model calls, and its live model is gpt-oss-120b (OpenAI's open-weight model, Apache-2.0) on Cloudflare Workers AI. The code can also use Groq, Google Gemini or Mistral with a key. Those three were only tested with stubbed replies. Recording and measuring: Playwright with Chromium, and FFmpeg. The narration is synthetic, made with Kokoro-82M (Apache-2.0) through kokoro-onnx, which uses ONNX Runtime, phonemizer, eSpeak NG and soundfile. Sample data is generated by the project.
 
 Built in December 2026 with Claude Code and AI agents (Anthropic's Claude models), which wrote the code, tests, copy and video to Harith's brief.
 
@@ -103,4 +109,4 @@ Harith Nabil, solo. Year 1 Software Engineering undergraduate at UKM (National U
 
 ## Testing instructions, if the form asks
 
-Open the live demo and wait for "Ready" (the first visit downloads about 17 MB). Press "Run the crew". When it asks about `1,250`, choose "Read as thousands". While the grid is filling, press "Pull the plug", reload the tab and press "Resume". At the last step, switch "Old app" off and press "Approve drop". You can then press "Undo the drop". No account or key is needed. From source: `npm install`, `npm start`, open http://localhost:4173. Tests: `npm test`. Kill evaluation: `npm run chaos`.
+Open the live demo and wait for "Ready" (the first visit downloads about 10 MB). Press "Run the crew". With the live model, planning takes about a minute. Untick "Use live model" first for the rule-based agents, which plan in about ten seconds. If the header says "Live model used up for today", the demo has reached its daily limit and the rules decide. When it asks about `1,250`, choose "Read as thousands". While the grid is filling, press "Pull the plug", reload the tab and press "Resume". At the last step, switch "Old app" off and press "Approve drop". You can then press "Undo the drop". No account or key is needed. From source: `npm install`, `npm start`, open http://localhost:4173. Tests: `npm test`. Kill evaluation: `npm run chaos`.

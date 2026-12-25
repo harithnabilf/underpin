@@ -50,7 +50,11 @@ Prices such as `1,250` go to a person, because the text alone cannot say whether
 
 Both providers in `site/src/model/` implement `decide(...)`, which returns either a tool call or a finished result.
 
-`rules.js` picks the next action from its context and history. It is not a language model, and the interface labels it "Rule-based agents (no LLM)". `live.js` calls `/api/model` on `worker/index.js`, which reads the key from its environment and builds the system prompt itself. The browser cannot send its own system prompt or an unknown role. Request size and rate are limited, but the rate limit is counted per Worker isolate, so it is not a global quota.
+`rules.js` picks the next action from its context and history. It is not a language model, and the interface labels it "Rule-based agents (no LLM)". `live.js` calls `/api/model` on `worker/index.js`, which holds the model binding or key and builds the system prompt itself. The browser cannot send its own system prompt or an unknown role, and the server refuses a conversation that is not a task followed by that role's own tool calls and their outputs. Bodies stop at 32 KB, and a request from another site's page is refused.
+
+On Cloudflare, `worker/entry.js` adds a Durable Object that counts model calls per minute, per visitor and for everyone, so the limits hold across Worker instances. A visitor's address is kept only as a hash that changes daily. If a limit is reached or the counter does not answer, no model is called and the rules decide. A local server counts in memory instead.
+
+The live demo uses gpt-oss-120b, held to the turn contract by a JSON Schema. We chose it after single trial runs of the full task on Mistral Small 3.1, Gemma 4 26B, GLM 4.7 Flash and gpt-oss-20b. Those trials showed two common slips: writing the tool's name as the action, and sending the bare result without the turn around it. Each has only one meaning, so `live.js` now reads them, and the kernel still checks the tool name and the result.
 
 `agent.js` checks every turn. After a contract violation it asks once more with the errors attached, then falls back to the rules. Model calls time out after 20 seconds and are retried twice. A fallback is recorded in the trace.
 
@@ -135,7 +139,7 @@ Backfill time depends mostly on row count and batch size. Smaller batches hold r
 
 `contract` is the slow part to watch. It checks every row and archives every old value while holding `ACCESS EXCLUSIVE`, so its duration grows with the table. We chose this because nothing can change between the last check and the drop. A large production table would need another approach, such as copying the archive beforehand and tracking changes to it.
 
-With a live model, agent turns add network time before the first write and at verification. The backfill loop makes no model calls.
+With a live model, agent turns add network time before the first write and at verification. The backfill loop makes no model calls. In two runs on the live demo, the question about `1,250` came 47 and 52 seconds after the start. With the rules it came after 9.
 
 Measured with `node scripts/measure.mjs 3`: three runs of 20,000 rows in batches of 500, both apps writing, on a 4-core Xeon at 2.3 GHz, headless Chromium. The times include waiting: batches, both apps and the page's own reads share one connection.
 
@@ -162,6 +166,7 @@ In those tools a person supplies the conversion. Underpin concentrates on the st
 - While both columns exist, a new-app write that the old text cannot hold is refused with `UNSUPPORTED_PRICE`. Accepting it would lose the value later.
 - The contract step holds `ACCESS EXCLUSIVE` while it re-verifies and archives. Its duration grows with table size.
 - The rule-based provider is not a language model. Its results say nothing about how well a live model would plan.
+- Three recorded runs with a live model are too few to give a success rate. In one of them its plans failed review four times and the rules took over planning ([live.json](results/live.json)).
 - The sample data is synthetic, and we chose where its rare formats appear.
 - The kill evaluation runs without app traffic, so that final tables can be compared exactly. Writes during a migration are covered by `test/review.test.mjs`, `test/traffic.test.mjs` and the Postgres integration test instead.
 - Until the backfill reaches a row, null in the new columns means "not converted yet". If the new app sets both to null on such a row, that cannot be told apart from an unconverted row, and the backfill restores the old price.

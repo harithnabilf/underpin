@@ -4,9 +4,12 @@ Underpin is a crew of agents that changes a messy text price column into an inte
 
 The agents decide what to do. A small deterministic kernel decides whether it may happen. Agents never write SQL; they choose from a closed set of typed operations, and the kernel compiles, checks and records each one.
 
+- Live demo: <https://underpin.harithnabilf.workers.dev>
+- Demo video: VIDEO_URL (it shows the rule-based agents, with no language model)
+
 ## Try it
 
-You need Node 22 or newer.
+The live demo needs no account or key. To run it from source you need Node 22 or newer.
 
 ```sh
 npm ci
@@ -15,7 +18,7 @@ npm start
 
 Open <http://localhost:4173>. Postgres 19 runs inside the browser tab through PGlite, with its files in IndexedDB. The table holds 20,000 synthetic products with prices such as `RM 12.50`, `1.299,00`, `free` and `call us`. No account, key or database server is needed.
 
-By default the agents are rule-based, with no language model behind them, and the page labels them that way. See "Use a live model" to change that.
+There are two kinds of agents. On the live demo they start on a language model, gpt-oss-120b on Cloudflare Workers AI. Untick "Use live model" to switch to rule-based agents, which have no language model behind them and answer at once. A copy you run yourself uses the rule-based agents until you set a key (see "Use a live model"). The page always shows which kind is deciding. The kernel, the database and the recovery are the same for both.
 
 The run stops twice for a person. The first question is what an ambiguous price such as `1,250` means. The second is approval to drop the old column, which comes with the exact SQL, the lock it takes, how bare prices were read, and how many rows could not be converted, with a few examples.
 
@@ -56,18 +59,30 @@ Last recorded runs:
 
 | Check | Result |
 | --- | --- |
-| Tests | 85 of 85 |
+| Tests | 93 of 93 |
 | Chaos runs that ended with correct data | 40 of 40 matched an uninterrupted run ([chaos.md](docs/results/chaos.md)) |
 | Kills in those runs | 91 SIGKILLs, 27 finished steps adopted from the ledger instead of repeated |
 | The same runs with the ledger lookup switched off | 23 of 40 matched. The other 17 stopped with an error |
 | The three earlier attempts at this evaluation, while the engine was being fixed | 39 of 40 because a hung rehearsal waited too long ([log](docs/results/chaos-first-attempt.txt)), then 40 of 40, then 39 of 40 because a kill left Postgres's lock file empty ([report](docs/results/chaos-second-attempt.md)) |
 | Full run, 20,000 rows, in the browser | 35 to 37 s over 3 runs, including one kill with about 1 s of downtime and a 5 s wait for the old app to go quiet (4-core Xeon at 2.3 GHz, headless Chromium, [browser.json](docs/results/browser.json)) |
 | Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after the run resumed itself once. 19,679 app writes succeeded, 0 failed because of the migration, 16 failed while the server was down, and the slowest took 2.0 s. All 12,370 rows checked still held the last value their app was told was saved ([postgres.json](docs/results/postgres.json)) |
-| Runs with a live model | Not run. No key was available when this was recorded |
+| Runs with a live model, gpt-oss-120b on Workers AI, 20,000 rows | 3 of 3 finished with the same plan and the same final table as the rule-based run. The model took 49 of the 65 agent turns. The other 16 were all in the second run, where the model's plans failed review four times and the rules took over planning ([live.json](docs/results/live.json), [trace of the first run](docs/results/live-run.txt)) |
+
+All of these except the last row used the rule-based agents.
 
 ## Use a live model
 
-The same agents can run on a language model. The key stays on the server and is never sent to the browser. Set one of these before `npm start`:
+The live demo runs `worker/` on Cloudflare with a Workers AI binding, so it holds no key at all. It allows 80 model calls a day per visitor and 220 a day in total, counted in one Durable Object. The recorded runs made 11 to 22 calls each. When a limit is reached, the rules decide and the page says the live model is used up.
+
+You can point the command line at any server that offers a model, including the live demo:
+
+```sh
+node bin/underpin.mjs run --dir .data/live --rows 20000 --auto --live https://underpin.harithnabilf.workers.dev/api/model
+```
+
+`node scripts/live-runs.mjs <the same address>` repeats the recorded comparison.
+
+To use another provider on your own server, set one key before `npm start`. The key stays on the server and is never sent to the browser:
 
 ```sh
 GROQ_API_KEY=... npm start
@@ -75,7 +90,7 @@ GEMINI_API_KEY=... npm start
 MISTRAL_API_KEY=... npm start
 ```
 
-`http://localhost:4173/api/health` reports whether a live model is configured, and which one. On Cloudflare, `worker/index.js` serves both the site and the model endpoint, and can also use a Workers AI binding named `AI`. GitHub Pages can only serve the static site, so a deployment there uses the rule-based agents.
+These three have only been tested with stubbed replies. `MODEL` overrides the default model name, and `http://localhost:4173/api/health` reports whether a model is configured, and which one. A plain static host can serve `site/` too, but only with the rule-based agents.
 
 If a live model times out, returns something outside its schema or is unavailable, that agent falls back to the rules and the trace says so. A live model receives column shapes and example prices from the table, which matters if you ever try it with data that is not synthetic.
 
@@ -92,11 +107,11 @@ site/                 the whole static site; also imported by Node
   src/traffic.js      the simulated old and new apps
   vendor/pglite/      Postgres compiled to WebAssembly
 bin/underpin.mjs      command line
-worker/index.js       optional server for a live model
-scripts/              local server and chaos run
+worker/               server for the live model, with its call limits
+scripts/              local server, chaos run and live runs
 test/                 automated tests
 docs/                 architecture and results
-submission/           text and media for the hackathon entry
+submission/           demo video, captions, script and screenshots
 ```
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the design, the locks each step takes, and where each failure is handled.
