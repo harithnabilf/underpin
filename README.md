@@ -17,13 +17,13 @@ Open <http://localhost:4173>. Postgres 19 runs inside the browser tab through PG
 
 By default the agents are rule-based, with no language model behind them, and the page labels them that way. See "Use a live model" to change that.
 
-The run stops twice for a person. The first question is what an ambiguous price such as `1,250` means. The second is approval to drop the old column, which comes with the exact SQL, the lock it takes and the rows that could not be converted.
+The run stops twice for a person. The first question is what an ambiguous price such as `1,250` means. The second is approval to drop the old column, which comes with the exact SQL, the lock it takes, how bare prices were read, and how many rows could not be converted, with a few examples.
 
 ## Five things to break
 
 1. Kill the database during the backfill. The worker is terminated without a flush. When the database reopens, the run reads its ledger and carries on after the last committed batch.
 2. Lose an acknowledgement. The write commits but the reply never arrives, which is the case where a plain retry would do the work twice. The runtime finds the ledger row and adopts the result.
-3. Make a tool hang, fail or return garbage. The trace shows the timeout or rejected output, the backoff, the retry, and the circuit breaker if it keeps failing.
+3. Make a tool hang or return garbage. The trace shows the timeout or rejected output, the backoff, the retry, and the circuit breaker if it keeps failing.
 4. Corrupt some migrated rows. This stands in for a writer that skipped the sync trigger. The full check finds them and the crew repairs them before the old column can go.
 5. Leave the old app writing when the crew asks to drop the column. The kernel refuses with `OLD_APP_ACTIVE` and waits until those writes stop.
 
@@ -48,7 +48,9 @@ npm test
 npm run chaos
 ```
 
-`npm test` runs the test files in `test/` against real Postgres in PGlite. `npm run chaos` repeats the migration while injecting faults and killing the database, then checks the final data. It writes its output to `docs/results/`.
+`npm test` runs the test files in `test/` against real Postgres in PGlite. To run the same engine against a server with several connections, a held lock and an optional crash, see the top of `test/postgres.integration.mjs`.
+
+`npm run chaos` repeats the migration while injecting faults and killing the database, then checks the final data. It writes its output to `docs/results/`.
 
 Last recorded runs:
 
@@ -58,7 +60,8 @@ Last recorded runs:
 | Chaos runs that ended with correct data | {{TODO: passed and total, from docs/results}} |
 | Kills and faults injected in those runs | {{TODO: from docs/results}} |
 | Full run, 20,000 rows, in the browser | {{TODO: time and machine, from docs/results}} |
-| Runs with a live model | {{TODO: provider, model and result, or "not run"}} |
+| Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after one automatic restart of the run, no duplicate ledger entries. 15,410 app writes succeeded, 0 failed because of the migration, 11 failed while the server was down, and the slowest took 2.0 s ([postgres.json](docs/results/postgres.json)) |
+| Runs with a live model | Not run. No key was available when this was recorded |
 
 ## Use a live model
 
@@ -98,7 +101,7 @@ submission/           text and media for the hackathon entry
 
 ## Limits
 
-It handles one table shape and one kind of migration: `products.price` from text to `price_minor` and `price_currency`. The supported currencies are MYR, USD, SGD and JPY.
+It handles one table shape and one kind of migration: `products.price` from text to `price_minor` and `price_currency`. The supported currencies are MYR, USD, SGD and JPY. While both columns exist, a write to the new columns that the old text cannot hold, such as another currency or a negative amount, is refused with an error. If the old column has indexes, constraints, defaults, triggers or views attached, the run refuses to start, because it does not carry those over.
 
 PGlite has a single connection, so the browser demo cannot show several clients waiting on each other's locks. We do not claim proven zero downtime. The final step also holds an exclusive lock while it checks and archives every row, so that pause grows with the table.
 

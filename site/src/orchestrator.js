@@ -215,7 +215,7 @@ export function createRun({
         question: `Does "${shapes[0]?.example ?? '1,250'}" mean one thousand two hundred and fifty, or should these rows wait for a person?`,
         options: [
           { value: 'thousands', label: 'Read the comma as a thousands separator' },
-          { value: 'quarantine', label: 'Leave these rows out and list them' },
+          { value: 'quarantine', label: 'Leave these rows out for a person' },
         ],
       }, gates.ambiguous ?? auto.ambiguous);
       await record('gate:ambiguous', value);

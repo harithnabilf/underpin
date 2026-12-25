@@ -23,7 +23,7 @@ Underpin is a crew of agents that turns a messy text `price` column into `price_
 - The surveyor samples the column and reports which price formats it holds.
 - The planner picks conversions from a closed list. It never writes SQL.
 - The reviewer runs the plan over every row without writing, finds the formats the sample missed, and sends the plan back.
-- A person answers the question the data cannot: is `1,250` a thousand, or one and a quarter?
+- A person decides what the data cannot: read `1,250` as one thousand two hundred and fifty, or leave those rows out.
 - The operator rehearses everything on a copy, including the undo, then changes the real table in batches.
 - The verifier compares every row with its original text and has bad rows repaired.
 - Dropping the old column needs a person's approval, tied to a hash of the exact SQL, plan and schema.
@@ -36,11 +36,11 @@ The page has a row of controls for this. Pull the plug and the database process 
 
 ### How it is built
 
-The rule behind the design is that the model decides what and the kernel decides whether. Agents choose from typed tools, each with an input schema, an output schema, a timeout and a list of roles allowed to call it. Only the operator can change data, and the operator is ordinary code.
+The rule behind the design is that the model decides what and the kernel decides whether. Agents choose from typed tools, each with an input schema, an output schema and a timeout, and each role has a fixed list of tools it may call. Only the operator can change data, and the operator is ordinary code.
 
 Each change commits in the same transaction as its row in a ledger table. After a crash, both are there or neither is, so a new process with no memory reads the ledger and continues. Before any retry, the tool looks in the ledger first. If the lost reply was for work that landed, it adopts that work and moves on.
 
-Around that sit retries with backoff, a circuit breaker, fallback tools, a fencing number so an old process cannot carry on, and a final check of every row under the table lock before the drop.
+Around that sit retries with backoff, a circuit breaker, a fallback for the profiling tool, a fencing number so an old process cannot carry on, and a final check of every row under the table lock before the drop.
 
 There is one model interface with two providers. The default is a set of rules with no language model, and the page labels it that way. The second calls a live model through one server file that holds the key.
 

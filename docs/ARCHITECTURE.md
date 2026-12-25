@@ -40,11 +40,11 @@ The phases are survey, plan, review, ask, rehearse, expand, backfill, verify, co
 | Verifier | Compare old and new values, then pass or ask for repair | `verify_full` |
 | Operator | Carry out the plan. This is kernel code and no model drives it. | `rehearse`, `apply_op`, `verify_full`, `old_writers` |
 
-Roles are defined in `site/src/agents/roles.js`. The runtime enforces them, so a model asking for a tool outside its role gets `DENIED` and the call is not retried.
+Roles are defined in `site/src/agents/roles.js`. A model that asks for a tool outside its role is refused before anything runs, and the trace shows `tool.denied`. It is asked once more with the allowed tools, then the rules take over. The runtime checks the role again on every call and refuses with `DENIED`, which is never retried.
 
 The planner sees findings from a survey of the first 2,000 ids. The reviewer runs the plan over the whole table without writing. Rare formats are placed outside the sample, so the first plan is incomplete and the reviewer has something real to find. The two may go back and forth up to four times. If the reviewer approves while rows remain that a known transform could convert, the kernel overrides it.
 
-Prices such as `1,250` go to a person, because the text alone cannot say whether that is one thousand two hundred and fifty or one and a quarter. Rows that no transform fits, such as `call us`, are quarantined: their new columns stay null and the approval card lists them.
+Prices such as `1,250` go to a person, because the text alone cannot say whether that is one thousand two hundred and fifty or one and a quarter. Rows that no transform fits, such as `call us`, are quarantined: their new columns stay null. The approval card gives their count and the first few examples, and the SQL console has a query that lists them.
 
 ## One model interface
 
@@ -63,7 +63,7 @@ Each tool in `site/src/tools/registry.js` declares an input schema, an output sc
 3. Check the circuit breaker, using the fallback tool if there is one. `profile_column` falls back to `sample_rows`.
 4. For an effect tool, look in the ledger to see whether the work is already committed.
 5. Run with a timeout, then validate the output.
-6. On a retryable failure, wait with exponential backoff and jitter, and return to step 4.
+6. On a retryable failure, wait with exponential backoff and jitter, and return to step 3, so a breaker that has just opened sends the next attempt to the fallback tool or makes it wait.
 
 There are four attempts by default. Timeouts, injected errors, lock timeouts (`55P03`), serialization failures (`40001`), deadlocks (`40P01`) and output that breaks its schema are retried. Permission errors, failed kernel assertions and other SQL errors are not, because repeating them would not help. Three failures in a row open a tool's breaker for three seconds.
 
@@ -95,10 +95,11 @@ The first six faults can be triggered from the page. The module names show where
 | Tool hangs, errors or returns garbage | Timeout or schema rejection, then backoff and retry. Repeated failure opens the breaker. | `core/runtime.js` | Arm `hang`, `error` or `garbage` |
 | Model fails or breaks its contract | Retried, asked again with the errors, then the rules take over | `agents/agent.js` | Arm a fault on `model` |
 | Migrated rows are wrong | Verification reports the ids and the operator repairs them | `tools/registry.js`, `tools/compile.js` | Corrupt rows |
-| Old app still writing at the drop | The contract transaction aborts with `OLD_APP_ACTIVE`. The run waits for quiet and keeps the approval. | `tools/compile.js`, `orchestrator.js` | Leave the old app on and approve |
+| Old app still writing at the drop | The contract transaction aborts with `OLD_APP_ACTIVE`. The run waits for quiet, then uses the same approval if it has not expired and the schema and quarantine count are unchanged. Otherwise it voids it and asks again. | `tools/compile.js`, `orchestrator.js` | Leave the old app on and approve |
 | Data drifts after approval | The transaction aborts with `DRIFT`. The approval is voided, rows are repaired and the person is asked again. | `tools/compile.js`, `orchestrator.js` | Corrupt rows while the approval card is open |
-| Schema changes after approval | The fingerprint no longer matches, so the approval is voided and a new card is made | `orchestrator.js` | Add a column through the CLI `sql` command while a run waits for approval, after stopping any process that has the same data directory open |
+| Schema changes after approval | The fingerprint no longer matches, so the approval is voided and a new card is made | `orchestrator.js` | In the page's SQL console, run `alter table products add column z int` while the approval card is open, then approve the old card |
 | A second process resumes the run | The older process fails its epoch check | `db/schema.js`, `tools/compile.js` | Start a second process against the same external Postgres. A PGlite data directory should only be opened by one process. |
+| Postgres server crashes | On an external server the adapter reopens the connection, and the run takes a new epoch and reads the ledger. | `db/postgres.js`, `orchestrator.js` | Run `test/postgres.integration.mjs` with `PG_CRASH_CMD` set |
 | Lock not available | The statement gives up after two seconds and is retried | `tools/compile.js`, `core/runtime.js` | Hold a lock from another session on an external Postgres |
 
 ## Approval
@@ -154,11 +155,13 @@ In those tools a person supplies the conversion. Underpin concentrates on the st
 ## Limits
 
 - PGlite is a single connection, so the browser demo does not show lock contention. The simulated apps issue real writes, but they queue with the migration. We do not claim proven zero downtime.
-- Only one table shape and one kind of migration are supported.
+- Against a real server, a step that waits for `ACCESS EXCLUSIVE` makes later queries queue behind it. In our Postgres 16 test, a session held the table for 3.5 s and the slowest app write took 2.0 s, which is the `lock_timeout`.
+- Only one table shape and one kind of migration are supported. The run refuses to start if the old column has indexes, constraints, defaults, triggers or views, because it does not carry them over.
+- While both columns exist, a new-app write that the old text cannot hold is refused with `UNSUPPORTED_PRICE`. Accepting it would lose the value later.
 - The contract step holds `ACCESS EXCLUSIVE` while it re-verifies and archives. Its duration grows with table size.
 - The rule-based provider is not a language model. Its results say nothing about how well a live model would plan.
 - The sample data is synthetic, and we chose where its rare formats appear.
-- The check for old writers sees writes to the old column. It cannot see an app that only reads it.
+- The check for old writers sees any statement that writes the old column, even with an unchanged value. It cannot see an app that only reads it.
 - A value that matches a known pattern can still have the wrong meaning. A price with no currency gets the plan's default currency.
 - The archive keeps old values so the drop can be undone. It uses space until someone removes it.
 
