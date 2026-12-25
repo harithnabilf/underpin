@@ -54,6 +54,24 @@ test('a run driven through the server file finishes and every turn is marked liv
   assert.equal(trace.events.filter((e) => e.type === 'model.fallback').length, 0);
 });
 
+test('two slips with one reading are read: the tool name as the action, and a result without its turn', async () => {
+  const { trace, run } = await crewWith(async (decide) => {
+    const { action, tool, args, result } = await decide();
+    return JSON.stringify(action === 'finish' ? result : { action: tool, args });
+  });
+  assert.equal(run.snapshot().status, 'done');
+  assert.equal(trace.events.filter((e) => ['model.fail', 'model.fallback'].includes(e.type)).length, 0);
+});
+
+test('a bare object that is not a full result is still refused', async () => {
+  const { trace } = await crewWith(async (decide) => {
+    const { action, result, ...rest } = await decide();
+    return JSON.stringify(action === 'finish' ? { verdict: 'approve' } : { action, ...rest });
+  });
+  assert.ok(trace.events.some((e) => e.type === 'model.fail' && /action is missing/.test(e.error)));
+  assert.ok(trace.events.some((e) => e.type === 'model.fallback'));
+});
+
 test('a model that only talks nonsense is replaced by the rules and the run still finishes', async () => {
   const { trace, run } = await crewWith(async () => 'Sure! Here is SQL: DROP TABLE products;');
   assert.equal(run.snapshot().status, 'done');

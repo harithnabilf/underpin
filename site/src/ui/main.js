@@ -16,7 +16,7 @@ import { readRowStates } from '../tools/compile.js';
 const GOAL = 'Change products.price from text to price_minor + price_currency while the shop keeps writing';
 const PHASES = ['survey', 'plan', 'review', 'rehearse', 'expand', 'backfill', 'verify', 'approve', 'contract'];
 const PHASE_ALIAS = { ask: 'review', constrain: 'verify' };
-const DB_NAME = 'underpin', KEY_RUN = 'underpin.runId', KEY_TRACE = 'underpin.trace', TRACE_CAP = 800;
+const DB_NAME = 'underpin', KEY_RUN = 'underpin.runId', KEY_TRACE = 'underpin.trace', KEY_LIVE = 'underpin.live', TRACE_CAP = 800;
 const q = new URLSearchParams(location.search);
 const intParam = (k, d, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const ROWS = intParam('rows', 20000, 50, 200000), DELAY = intParam('delay', 120, 0, 5000);
@@ -25,7 +25,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 const status = t => { if ($('status').textContent !== t) $('status').textContent = t; };
 const say = t => { $('break-say').textContent = t; };
 
-let db, run = null, unsub = null, runId, provider, live = null, pgVersion = '', snap = { status: 'idle' }, reviving = false, ready = false, resultShown = false, storedPlan = null;
+let db, run = null, unsub = null, runId, provider, live = null, liveCapped = false, pgVersion = '', snap = { status: 'idle' }, reviving = false, ready = false, resultShown = false, storedPlan = null;
 const rules = createRules();
 provider = rules;
 
@@ -41,6 +41,8 @@ const traceView = createTraceView($('trace'));
 traceView.clear();
 for (const e of trace.events) traceView.add(e);
 trace.subscribe(e => { traceView.add(e); if (e?.type === 'tool.ok' && e.tool === 'apply_op') repaint(); });
+// The chip names whoever made the latest decision, so a handover to the rules shows there too.
+trace.subscribe(e => { if (e?.type === 'agent.turn' && provider.live) $('provider').textContent = e.provider === 'rules' ? 'Rule-based agents took over' : provider.label; });
 $('only-rec').addEventListener('change', e => traceView.only(e.target.checked));
 
 const rowCtx = () => ({ runId, epoch: snap.epoch ?? 0, plan: snap.plan || storedPlan || { transforms: [], defaultCurrency: 'MYR', batchSize: 500 }, schema: 'public', table: 'products' });
@@ -86,7 +88,8 @@ function describe() {
   if (s.status === 'waiting') return s.gate?.name === 'ambiguous' ? 'Waiting for you: how should these prices be read?' : 'Waiting for you: approve or hold the drop';
   if (s.status === 'done') return 'Done. The old column is gone and can still be brought back';
   if (s.status === 'failed') return `Stopped: ${s.error?.message || s.error || 'unknown error'}`;
-  if (s.status === 'running') return ({ survey: 'Reading the table', plan: 'Choosing how to read each price shape', review: 'Dry run of the plan over every row', ask: 'Checking what needs a person', rehearse: 'Rehearsing the whole change on a copy, undo included', expand: 'Adding the new columns and the sync trigger', backfill: `Backfilling${s.batches?.total ? `, batch ${s.batches.done} of ${s.batches.total}` : ''}`, verify: 'Comparing every row', constrain: 'Adding the pair check', approve: 'Preparing the approval card', contract: apps.old ? 'The old app is still writing, so the kernel holds the drop. Turn it off to continue' : 'Checking every row, then dropping the old column', done: 'Finishing' })[s.phase] || 'Running';
+  const slow = provider.live ? '. The live model takes a few seconds per turn' : '';
+  if (s.status === 'running') return ({ survey: 'Reading the table' + slow, plan: 'Choosing how to read each price shape' + slow, review: 'Dry run of the plan over every row' + slow, ask: 'Checking what needs a person', rehearse: 'Rehearsing the whole change on a copy, undo included', expand: 'Adding the new columns and the sync trigger', backfill: `Backfilling${s.batches?.total ? `, batch ${s.batches.done} of ${s.batches.total}` : ''}`, verify: 'Comparing every row', constrain: 'Adding the pair check', approve: 'Preparing the approval card', contract: apps.old ? 'The old app is still writing, so the kernel holds the drop. Turn it off to continue' : 'Checking every row, then dropping the old column', done: 'Finishing' })[s.phase] || 'Running';
   return null;
 }
 function update() {
@@ -97,7 +100,7 @@ function update() {
   const t = describe(); if (t) status(t);
   paintPhases(snap.phase, snap.status);
   const active = busyStart || ['running', 'waiting', 'dead'].includes(snap.status);
-  $('live-toggle').disabled = active;
+  $('live-toggle').disabled = active || liveCapped;
   if (active) { $('run').hidden = true; $('resume').hidden = true; $('over').hidden = true; }
   if (snap.status === 'failed') { $('resume').hidden = false; $('over').hidden = false; }
   if (snap.status === 'done') { $('run').hidden = true; $('resume').hidden = true; $('over').hidden = false; if (!resultShown) { resultShown = true; showResult(); } }
@@ -149,7 +152,7 @@ function makeRun() {
   if (window.underpin) window.underpin.run = run;
 }
 async function go() {
-  store.set(KEY_RUN, runId);
+  store.set(KEY_RUN, runId); store.set(KEY_LIVE, provider.live ? '1' : '0');
   busyStart = true; update(); status('Starting');
   gates.render(null);
   const p = run.start(); busyStart = false; update();
@@ -215,12 +218,17 @@ async function detectLive() {
   try {
     const r = await fetch('api/health', { signal: AbortSignal.timeout(4000) });
     const j = r.ok ? await r.json() : null;
+    if (j?.capped) {
+      liveCapped = true; $('live-wrap').hidden = false; $('live-wrap').lastChild.textContent = ' Live model used up for today'; $('live-toggle').disabled = true;
+      return;
+    }
     if (!j?.live) return;
-    live = createLive({ endpoint: 'api/model', fetch: window.fetch.bind(window), label: `Live model: ${j.model || j.provider}` });
+    live = createLive({ endpoint: 'api/model', fetch: window.fetch.bind(window), label: `Live model: ${String(j.model || j.provider).split('/').pop()}` });
     $('live-wrap').hidden = false;
     $('live-toggle').addEventListener('change', e => { provider = e.target.checked ? live : rules; $('provider').textContent = provider.label; if (ready) { makeRun(); } });
-    // Live is the default when it exists, unless a run is already under way.
-    if (['idle', undefined].includes(snap.status) && $('run').hidden === false) { $('live-toggle').checked = true; provider = live; $('provider').textContent = live.label; if (ready) makeRun(); }
+    // Live is the default when it exists. An unfinished run keeps the kind of agents it was started with.
+    const same = !$('resume').hidden && store.get(KEY_LIVE) === '1';
+    if (['idle', undefined].includes(snap.status) && ($('run').hidden === false || same)) { $('live-toggle').checked = true; provider = live; $('provider').textContent = live.label; if (ready) makeRun(); }
   } catch { /* no server: rules decide, and the chip already says so */ }
 }
 

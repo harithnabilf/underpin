@@ -1,20 +1,33 @@
 # Deploy from this folder: npx wrangler deploy
-# Set one key first:      npx wrangler secret put GROQ_API_KEY   (or GEMINI_API_KEY, MISTRAL_API_KEY)
-# Without a key the site still works with the rule-based agents.
+# The live model is Workers AI on the free plan, so there is no key to set.
+# To use another provider, set one key and it takes over: npx wrangler secret put GROQ_API_KEY
+# (or GEMINI_API_KEY, MISTRAL_API_KEY). Without a model the site still works with the rule-based agents.
 name = "underpin"
-main = "index.js"
+main = "entry.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
 
 [assets]
 directory = "../site"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
-# Optional overrides, not secret:
-# [vars]
-# MODEL = "model-name"
+[ai]
+binding = "AI"
+
+# Limits count model calls. A full run makes about 12, at about 40 Neurons each, and the free plan
+# allows 10,000 Neurons a day.
+[vars]
+MODEL = "@cf/openai/gpt-oss-120b"
+PER_MINUTE = "40"
+PER_VISITOR_DAY = "80"
+PER_DAY = "220"
 # ALLOWED_ORIGIN = "https://example.github.io"
 
-# To use Workers AI instead of a key, uncomment:
-# [ai]
-# binding = "AI"
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
