@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Underpin: change a live column and survive the crash</title>
+<meta name="description" content="A crew of agents changes a messy text price column on a real Postgres table in this tab. Kill the database at any point and watch it recover.">
+<meta name="theme-color" content="#DCE2E3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2313211F'/%3E%3Cpath d='M3 4h10v3H3z' fill='%23F2F5F4'/%3E%3Cpath d='M4 8h2v5H4zM10 8h2v5h-2z' fill='%23FF6A13'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body data-state="boot">
+<header class="top">
+  <h1 class="wordmark">Underpin</h1>
+  <div class="who">
+    <span class="chip" id="provider">Rule-based agents (no LLM)</span>
+    <label class="mini" id="live-wrap" hidden><input type="checkbox" id="live-toggle"> Use live model</label>
+  </div>
+  <span class="dbstate" id="dbstate">Postgres starting</span>
+  <span class="sample">Sample data</span>
+  <a class="source" href="#" data-todo="repository URL">Source</a>
+</header>
+<main class="layout">
+  <section class="work" aria-label="Migration">
+    <div class="goal">
+      <div>
+        <p class="goal-line">Change <code>products.price</code> from text to <code>price_minor</code> + <code>price_currency</code> while the shop keeps writing</p>
+        <p class="status" id="status" data-testid="status" role="status" aria-live="polite">Loading the page</p>
+      </div>
+      <div class="goal-actions">
+        <button class="btn primary" id="run" data-testid="run" disabled>Run the crew</button>
+        <button class="btn primary" id="resume" data-testid="resume" hidden>Resume</button>
+        <button class="btn" id="over" hidden>Start over</button>
+      </div>
+    </div>
+    <ol class="phases" id="phases" aria-label="Phases"></ol>
+    <div id="gate" class="gate" aria-live="polite" hidden></div>
+    <div class="field-wrap">
+      <canvas id="field" data-testid="field" tabindex="0" role="img" aria-label="Every row of the products table, one cell per row"></canvas>
+      <p class="field-dead" id="field-dead" hidden>Database process killed. Showing the last state read.</p>
+      <div class="cell-card" id="cell" hidden></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="traffic" aria-label="Simulated app traffic">
+      <div class="app"><button class="switch" role="switch" id="old-app" data-testid="old-app" aria-checked="false"><i></i>Old app</button><span class="num" id="old-stats"></span></div>
+      <div class="app"><button class="switch" role="switch" id="new-app" data-testid="new-app" aria-checked="false"><i></i>New app</button><span class="num" id="new-stats"></span></div>
+      <div class="app gap"><span>Longest gap</span><span class="num" id="gap-stats">0 ms</span></div>
+      <p class="traffic-note" id="traffic-note">Simulated shop traffic, real writes to this database</p>
+    </div>
+    <div class="break" role="group" aria-label="Break it">
+      <button class="plug" id="plug" data-testid="plug" disabled><span class="plug-lever" aria-hidden="true"></span><span><b id="plug-label">Pull the plug</b><small id="plug-note">Terminates the Postgres worker. No flush.</small></span></button>
+      <div class="faults">
+        <button data-testid="lost-ack" data-fault="lost_ack" disabled><b>Lose an acknowledgement</b><small>Next write commits, its reply is dropped</small></button>
+        <button data-testid="hang" data-fault="hang" disabled><b>Hang a tool</b><small>Next tool call never answers</small></button>
+        <button data-testid="garbage" data-fault="garbage" disabled><b>Return garbage</b><small>Next tool reply breaks its contract</small></button>
+        <button data-testid="corrupt" data-fault="corrupt" disabled><b>Corrupt 7 rows</b><small>Writes wrong prices past the trigger</small></button>
+        <button data-testid="model-out" data-fault="model" disabled><b>Knock out the model</b><small>Next 3 agent decisions fail</small></button>
+      </div>
+      <p class="break-say" id="break-say" role="status"></p>
+    </div>
+  </section>
+  <aside class="crew" aria-label="Crew trace">
+    <div class="crew-head"><h2>Crew trace</h2><label class="mini"><input type="checkbox" id="only-rec"> Recoveries only</label></div>
+    <div class="trace" id="trace" data-testid="trace" tabindex="0" role="region" aria-label="Agent steps"></div>
+  </aside>
+</main>
+<section class="drawer" id="drawer">
+  <button class="drawer-tab" id="drawer-tab" aria-expanded="false" aria-controls="drawer-body">SQL console <span>ask this database anything</span></button>
+  <div id="drawer-body" hidden>
+    <form id="sql-form">
+      <div class="prepared" id="prepared"></div>
+      <div class="sql-line"><label class="sr" for="sql">SQL</label><textarea id="sql" rows="2" spellcheck="false">select step_key, affected, epoch, applied_at from underpin.ledger order by applied_at desc limit 50</textarea><button class="btn primary">Run query</button></div>
+    </form>
+    <div class="sql-out" id="sql-out" tabindex="0" role="region" aria-label="Query result"></div>
+  </div>
+</section>
+<noscript>Underpin runs Postgres inside this page, so it needs JavaScript.</noscript>
+<script type="module" src="src/ui/main.js"></script>
+</body>
+</html>

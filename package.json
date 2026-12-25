@@ -2,11 +2,22 @@
   "name": "underpin",
   "version": "0.1.0",
   "private": true,
+  "description": "A crew of agents that changes a text price column on a live Postgres table, and can be killed and resumed at any step.",
   "type": "module",
   "license": "MIT",
+  "author": "Harith Nabil",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "chaos": "node scripts/chaos.mjs"
+  },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/martian-mono": "^5.3.1"
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "pg": "^8.23.1"
   }
 }

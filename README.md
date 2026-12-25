@@ -1,0 +1,111 @@
+# Underpin
+
+Underpin is a crew of agents that changes a messy text price column into an integer amount and a currency code while the apps using the table keep reading and writing. You can kill the database, break a tool or corrupt rows in the middle of the run, and it picks up from what Postgres says was committed.
+
+The agents decide what to do. A small deterministic kernel decides whether it may happen. Agents never write SQL; they choose from a closed set of typed operations, and the kernel compiles, checks and records each one.
+
+## Try it
+
+You need Node 22 or newer.
+
+```sh
+npm ci
+npm start
+```
+
+Open <http://localhost:4173>. Postgres 19 runs inside the browser tab through PGlite, with its files in IndexedDB. The table holds 20,000 synthetic products with prices such as `RM 12.50`, `1.299,00`, `free` and `call us`. No account, key or database server is needed.
+
+By default the agents are rule-based, with no language model behind them, and the page labels them that way. See "Use a live model" to change that.
+
+The run stops twice for a person. The first question is what an ambiguous price such as `1,250` means. The second is approval to drop the old column, which comes with the exact SQL, the lock it takes and the rows that could not be converted.
+
+## Five things to break
+
+1. Kill the database during the backfill. The worker is terminated without a flush. When the database reopens, the run reads its ledger and carries on after the last committed batch.
+2. Lose an acknowledgement. The write commits but the reply never arrives, which is the case where a plain retry would do the work twice. The runtime finds the ledger row and adopts the result.
+3. Make a tool hang, fail or return garbage. The trace shows the timeout or rejected output, the backoff, the retry, and the circuit breaker if it keeps failing.
+4. Corrupt some migrated rows. This stands in for a writer that skipped the sync trigger. The full check finds them and the crew repairs them before the old column can go.
+5. Leave the old app writing when the crew asks to drop the column. The kernel refuses with `OLD_APP_ACTIVE` and waits until those writes stop.
+
+You can also reload the page partway through. The run is rebuilt from the database, not from page memory.
+
+## Run it from the terminal
+
+```sh
+node bin/underpin.mjs run --dir .data/demo --rows 5000 --auto
+node bin/underpin.mjs status --dir .data/demo
+node bin/underpin.mjs sql "select * from products limit 5" --dir .data/demo
+```
+
+`--auto` answers both questions for you, so use it only for tests and demos. Without it the command asks. Stop the process with `kill -9` and run the first command again to see it resume.
+
+`--url postgres://...` points it at a Postgres server through `pg`. It is a hackathon project and it drops a column, so use a throwaway database.
+
+## Test it
+
+```sh
+npm test
+npm run chaos
+```
+
+`npm test` runs the test files in `test/` against real Postgres in PGlite. `npm run chaos` repeats the migration while injecting faults and killing the database, then checks the final data. It writes its output to `docs/results/`.
+
+Last recorded runs:
+
+| Check | Result |
+| --- | --- |
+| Tests | {{TODO: passed and total, from npm test}} |
+| Chaos runs that ended with correct data | {{TODO: passed and total, from docs/results}} |
+| Kills and faults injected in those runs | {{TODO: from docs/results}} |
+| Full run, 20,000 rows, in the browser | {{TODO: time and machine, from docs/results}} |
+| Runs with a live model | {{TODO: provider, model and result, or "not run"}} |
+
+## Use a live model
+
+The same agents can run on a language model. The key stays on the server and is never sent to the browser. Set one of these before `npm start`:
+
+```sh
+GROQ_API_KEY=... npm start
+GEMINI_API_KEY=... npm start
+MISTRAL_API_KEY=... npm start
+```
+
+`http://localhost:4173/api/health` reports whether a live model is configured, and which one. On Cloudflare, `worker/index.js` serves both the site and the model endpoint, and can also use a Workers AI binding named `AI`. GitHub Pages can only serve the static site, so a deployment there uses the rule-based agents.
+
+If a live model times out, returns something outside its schema or is unavailable, that agent falls back to the rules and the trace says so. A live model receives column shapes and example prices from the table, which matters if you ever try it with data that is not synthetic.
+
+## Repository map
+
+```
+site/                 the whole static site; also imported by Node
+  src/agents/         agent roles, permissions and the turn loop
+  src/model/          rule-based and live providers behind one interface
+  src/tools/          typed tools, transforms and the operation compiler
+  src/core/           schema checks, retries, breaker, faults and trace
+  src/db/             PGlite in a Worker, PGlite in Node, external Postgres
+  src/orchestrator.js phases, gates and resume
+  src/traffic.js      the simulated old and new apps
+  vendor/pglite/      Postgres compiled to WebAssembly
+bin/underpin.mjs      command line
+worker/index.js       optional server for a live model
+scripts/              local server and chaos run
+test/                 automated tests
+docs/                 architecture, build contract and results
+submission/           text and media for the hackathon entry
+```
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the design, the locks each step takes, and where each failure is handled.
+
+## Limits
+
+It handles one table shape and one kind of migration: `products.price` from text to `price_minor` and `price_currency`. The supported currencies are MYR, USD, SGD and JPY.
+
+PGlite has a single connection, so the browser demo cannot show several clients waiting on each other's locks. We do not claim proven zero downtime. The final step also holds an exclusive lock while it checks and archives every row, so that pause grows with the table.
+
+The data and the two apps writing to it are simulated. The database, transactions, triggers and constraints are real.
+
+## Credits
+
+Built during December 2026 by Harith Nabil, working solo with Claude Code and AI agents. Harith is a Year 1 Software Engineering undergraduate at UKM (National University of Malaysia).
+
+Third-party work is listed in [NOTICE.md](NOTICE.md). The code is under the [MIT licence](LICENSE).
