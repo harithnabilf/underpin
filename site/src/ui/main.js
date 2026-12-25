@@ -45,6 +45,7 @@ $('only-rec').addEventListener('change', e => traceView.only(e.target.checked));
 
 const rowCtx = () => ({ runId, epoch: snap.epoch ?? 0, plan: snap.plan || storedPlan || { transforms: [], defaultCurrency: 'MYR', batchSize: 500 }, schema: 'public', table: 'products' });
 const hasOldColumn = async () => (await db.query("select 1 as x from information_schema.columns where table_schema='public' and table_name='products' and column_name='price'")).rows.length > 0;
+const hasNewColumns = async () => (await db.query("select 1 as x from information_schema.columns where table_schema='public' and table_name='products' and column_name='price_minor'")).rows.length > 0;
 
 const field = createField({ canvas: $('field'), legend: $('legend'), card: $('cell'), readRow: async id => {
   const r = (await db.query('select * from public.products where id = $1', [id])).rows[0];
@@ -129,7 +130,11 @@ async function showResult() {
         e.currentTarget.disabled = true;
         try { await run.undo(); await repaint(true); await showResult(); status('Undone. The old column is back, rebuilt from the archive and the new pair'); }
         catch (err) { status(`Undo failed: ${err.message}`); showResult(); }
-      } }, 'Undo the drop')) : '');
+      } }, 'Undo the drop')) : (await hasNewColumns()) ? h('div', { class: 'gate-row' }, h('button', { class: 'btn', 'data-testid': 'undo-all', onclick: async e => {
+        e.currentTarget.disabled = true;
+        try { await run.undo(); await repaint(true); await showResult(); status('The new columns are gone too. The table is as it was before the run'); }
+        catch (err) { status(`Undo failed: ${err.message}`); showResult(); }
+      } }, 'Remove the new columns too')) : '');
   } catch (e) { if (e.code !== 'DB_GONE') { console.warn('result', e); status(`Could not read the result: ${e.message}`); } else resultShown = false; }
 }
 
@@ -195,7 +200,7 @@ const FAULTS = {
   lost_ack: () => { faults.arm({ target: '*effect', kind: 'lost_ack' }); say('Armed. The next write will commit, but the crew will not hear back.' + idleNote()); },
   hang: () => { faults.arm({ target: '*', kind: 'hang' }); say('Armed. The next tool call will hang until its timeout.' + idleNote()); },
   garbage: () => { faults.arm({ target: '*', kind: 'garbage' }); say('Armed. The next tool reply will be nonsense and must be rejected.' + idleNote()); },
-  model: () => { faults.arm({ target: 'model', kind: 'error', count: 3 }); say('Armed. The next 3 agent decisions will fail.' + idleNote()); },
+  model: () => { faults.arm({ target: 'model', kind: 'error', count: 3 }); say('Armed. The next agent decision will fail three times, then the backup rules decide.' + idleNote()); },
   corrupt: async () => {
     try { const ids = await corruptRows(db, 7); say(ids.length ? `Wrote wrong prices to rows ${ids.join(', ')}. The sync trigger did not see it.` : 'No migrated rows to corrupt yet. Try again once the backfill has started.'); repaint(); }
     catch (e) { say(e.code === '42703' ? 'No migrated rows to corrupt yet. Try again once the backfill has started.' : `Could not corrupt rows: ${e.message}`); }

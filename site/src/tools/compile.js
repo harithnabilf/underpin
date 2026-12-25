@@ -247,7 +247,12 @@ const BUILDERS = {
       + `from ${t.rel} c left join ${t.archive} a on a.run_id = $1::text and a.id = c.id) s where s.id = p.id returning 1`,
       [ctx.runId],
     ),
-    after: triggerSqls(t).map((sql) => plain(sql)),
+    after: [
+      // The new app may have stored a price since the drop that the old text cannot hold. Better no undo than a wrong one.
+      plain(`with drift as (select id from ${t.rel} where ${pairDrift(t)} order by id limit 10) `
+        + `select underpin.assert(count(*) = 0, 'UNSUPPORTED_PRICE', 'the old column cannot hold the prices of rows ' || string_agg(id::text, ', ' order by id)) from drift`),
+      ...triggerSqls(t).map((sql) => plain(sql)),
+    ],
     lock: 'ACCESS EXCLUSIVE', lockNote: 'Reads and writes wait while the old text is written back.',
     reversible: false, risk: 'high',
   }),

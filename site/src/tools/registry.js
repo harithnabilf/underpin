@@ -83,7 +83,7 @@ async function runRehearsal(args, ctx) {
     fence,
     { sql: `drop schema if exists ${REHEARSAL} cascade`, params: [] },
     { sql: `create schema ${REHEARSAL}`, params: [] },
-    { sql: `create table ${clone} (like ${table(ctx)} including all)`, params: [] },
+    { sql: `create table ${clone} (like ${table(ctx)} including all excluding identity excluding generated)`, params: [] },
     { sql: `insert into ${clone} select * from ${table(ctx)}`, params: [] },
   ]);
   const digest = async () => (await db.query(digestSql(clone))).rows[0].digest;
@@ -115,6 +115,9 @@ async function runRehearsal(args, ctx) {
   ]);
   return result;
 }
+
+/** Operations that read or write every row, so they get more time on a bigger table. */
+const FULL_SCANS = new Set(['contract', 'undo_contract', 'validate_pair_check']);
 
 const define = (tools) => Object.fromEntries(tools.map((t) => [t.name, t]));
 
@@ -221,34 +224,27 @@ export const TOOLS = define([
   },
   {
     name: 'check_dependents',
-    description: 'Everything attached to the old column that a drop would lose or trip over: views, functions, indexes, constraints, defaults, triggers.',
+    description: 'Everything Postgres records as attached to the old column, which a drop would lose or trip over.',
     input: obj({}),
     output: obj({ dependents: list(obj({ kind: str, name: str })) }),
     timeoutMs: 4000,
     async run(_args, ctx) {
-      const own = `${ctx.table ?? 'products'}_price_`;
+      const t = ctx.table ?? 'products';
       const { rows } = await ctx.db.query(
         `with col as (select attrelid, attnum, attnotnull from pg_attribute where attrelid = $1::regclass and attname = 'price' and not attisdropped)
          select distinct kind, name from (
-           select case when v.oid is not null then 'view' when p.oid is not null then 'function' else 'index' end as kind,
-                  coalesce(v.oid::regclass::text, p.oid::regprocedure::text, i.oid::regclass::text) as name
+           select case when v.oid is not null then 'view' else o.type end as kind,
+                  case when v.oid is not null then v.oid::regclass::text else o.identity end as name
              from pg_depend d
-             join col on col.attrelid = d.refobjid and col.attnum = d.refobjsubid
+             join col on d.refclassid = 'pg_class'::regclass and col.attrelid = d.refobjid and col.attnum = d.refobjsubid
+             cross join lateral pg_identify_object(d.classid, d.objid, d.objsubid) o
              left join pg_rewrite w on d.classid = 'pg_rewrite'::regclass and w.oid = d.objid
              left join pg_class v on v.oid = w.ev_class
-             left join pg_proc p on d.classid = 'pg_proc'::regclass and p.oid = d.objid
-             left join pg_class i on d.classid = 'pg_class'::regclass and i.oid = d.objid and i.relkind = 'i'
-            where d.refclassid = 'pg_class'::regclass and coalesce(v.oid, p.oid, i.oid) is not null
-           union all
-           select 'constraint', c.conname::text from pg_constraint c join col on c.conrelid = col.attrelid and col.attnum = any(c.conkey) where c.contype <> 'n'
-           union all
-           select 'default', pg_get_expr(ad.adbin, ad.adrelid) from pg_attrdef ad join col on ad.adrelid = col.attrelid and ad.adnum = col.attnum
+             left join pg_trigger g on d.classid = 'pg_trigger'::regclass and g.oid = d.objid
+            where g.tgname is null or g.tgname not in ($2::text, $3::text)
            union all
            select 'not null rule', 'price' from col where attnotnull
-           union all
-           select 'trigger', g.tgname::text from pg_trigger g join col on g.tgrelid = col.attrelid and col.attnum = any(g.tgattr::int2[])
-            where not g.tgisinternal and not starts_with(g.tgname::text, $2::text)
-         ) s order by 1, 2`, [table(ctx), own]);
+         ) s order by 1, 2`, [table(ctx), `${t}_price_sync`, `${t}_price_log`]);
       return { dependents: rows };
     },
   },
@@ -272,7 +268,8 @@ export const TOOLS = define([
     input: obj({ transforms: transformList, defaultCurrency: currency, batchSize: { type: 'int', min: 1, max: 5000 } }),
     output: obj({ ok: { type: 'boolean' }, rows: int, ms: { type: 'number', min: 0 }, oldDigestBefore: str, oldDigestAfterUndo: str, drift: int }),
     effect: true,
-    timeoutMs: 60000,
+    // Grows with the table: about 2.5 s was normal for 20,000 rows, so a hang is caught without cutting off slow work.
+    timeoutMs: (_args, ctx) => 8000 + (ctx.rows ?? 20000) / 2,
     run: runRehearsal,
     async reconcile(args, ctx) {
       const hash = await planHash(args);
@@ -286,7 +283,7 @@ export const TOOLS = define([
     input: obj({ op: { type: 'any' } }),
     output: obj({ key: str, affected: nullable(int) }),
     effect: true,
-    timeoutMs: 12000,
+    timeoutMs: ({ op }, ctx) => 5000 + (FULL_SCANS.has(op?.type) ? (ctx.rows ?? 20000) / 4 : 0),
     async run(args, ctx) {
       const compiled = compileOp(args.op, ctx);
       await ctx.db.tx(compiled.statements);

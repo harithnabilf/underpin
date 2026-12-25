@@ -61,7 +61,7 @@ test('a price column with attachments the drop would lose is refused before anyt
   const { db, make, one } = await setup({ prepare: "alter table public.products alter column price set default '0.00'; create index pidx on public.products(price); create view v as select price from public.products;" });
   const end = await make().start();
   assert.equal(end.status, 'failed');
-  assert.match(end.error, /default .*index pidx.*view v/);
+  assert.match(end.error, /default value .*index public.pidx.*view v/);
   assert.equal((await one("select count(*)::int as n from information_schema.columns where table_name = 'products' and column_name = 'price_minor'")).n, 0);
   await db.close();
 });
@@ -73,7 +73,7 @@ test('an undone run stays undone, and a second undo removes the new columns', as
   await first.undo();
   const again = await make().start();
   assert.equal(again.status, 'failed');
-  assert.match(again.error, /undone/);
+  assert.match(again.error, /undone.*Undo once more/);
   await make().undo();
   const cols = await one("select string_agg(column_name, ',' order by column_name) as c from information_schema.columns where table_schema = 'public' and table_name = 'products'");
   assert.equal(cols.c, 'id,name,price,updated_at');
@@ -179,5 +179,50 @@ test('a start during a stop runs after it', async () => {
   await until(() => run.snapshot().batches.done >= 1);
   run.stop();
   assert.equal((await run.start()).status, 'done');
+  await db.close();
+});
+
+test('an undo that would write a wrong old price is refused and changes nothing', async () => {
+  const { db, make, one } = await setup();
+  const run = make();
+  await run.start();
+  await db.exec("update public.products set price_minor = -1250 where id = 6; update public.products set price_minor = 5000, price_currency = 'KRW' where id = 5");
+  await assert.rejects(run.undo(), /UNSUPPORTED_PRICE.*5, 6/);
+  assert.equal(run.snapshot().status, 'done');
+  assert.equal((await one("select count(*)::int as n from information_schema.columns where table_name = 'products' and table_schema = 'public' and column_name = 'price'")).n, 0);
+  await db.close();
+});
+
+test('policies and look-alike triggers on the old column are found before the run starts', async () => {
+  const { db, make } = await setup({ prepare: `create policy pp on public.products using (price is not null);
+    create function audit() returns trigger language plpgsql as 'begin return new; end';
+    create trigger products_price_audit after update of price on public.products for each row execute function audit();` });
+  const end = await make().start();
+  assert.equal(end.status, 'failed');
+  assert.match(end.error, /policy pp.*trigger products_price_audit/);
+  await db.close();
+});
+
+test('an identity key can be rehearsed and migrated', async () => {
+  const { db, make } = await setup({ prepare: 'alter table public.products alter column id add generated always as identity (start with 5000)' });
+  assert.equal((await make().start()).status, 'done');
+  await db.close();
+});
+
+test('the last request wins: start, stop, start, stop ends stopped', async () => {
+  const { db, make } = await setup({ options: { batchSize: 100, batchDelayMs: 20 } });
+  const run = make();
+  run.start();
+  await until(() => run.snapshot().batches.done >= 1);
+  run.stop();
+  run.start();
+  await run.stop();
+  const { done } = run.snapshot().batches;
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(run.snapshot().status, 'idle');
+  assert.equal(run.snapshot().batches.done, done);
+  const [undone, started] = await Promise.all([run.undo(), run.start()]);
+  assert.equal(undone.key, 'rollback:expand');
+  assert.match(started.error, /undone/);
   await db.close();
 });

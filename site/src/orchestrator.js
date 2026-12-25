@@ -50,6 +50,8 @@ export function createRun({
   let stopping = false;
   let running = null;
   let undoing = false;
+  // Counts start and stop requests, so a queued start gives way to anything asked for after it.
+  let request = 0;
 
   const snapshot = () => ({ ...state, batches: { ...state.batches }, gate: state.gate && { ...state.gate } });
   const set = (patch) => {
@@ -111,6 +113,10 @@ export function createRun({
   async function surveyPhase() {
     await phase('survey');
     const survey = await memo('survey', async () => {
+      const { columns } = await runtime.call('surveyor', 'inspect_schema', {}, ctx);
+      if (columns.some((c) => c.name === 'price_minor' || c.name === 'price_currency')) {
+        throw new Error('The table already has price_minor or price_currency, perhaps from an earlier run. Remove them first');
+      }
       const { dependents } = await runtime.call('reviewer', 'check_dependents', {}, ctx);
       if (dependents.length) {
         throw new Error(`The drop would lose or trip over ${dependents.map((d) => `${d.kind} ${d.name}`).join(', ')}. This kernel does not carry those over, so move them first`);
@@ -408,7 +414,8 @@ export function createRun({
 
   async function drive() {
     const past = await ledgerKeys();
-    if (past.has('undo:contract') || past.has('rollback:expand')) throw new Error('This run was undone. Start a new run to try again');
+    if (past.has('rollback:expand')) throw new Error('This run was undone. Start a new run to try again');
+    if (past.has('undo:contract')) throw new Error('This run was undone: the old column is back, and the new columns are still there. Undo once more to remove them before a new run');
     const survey = await surveyPhase();
     const { plan: reviewed, review } = await planPhase(survey);
     const plan = await askPhase(reviewed, review);
@@ -416,6 +423,7 @@ export function createRun({
     set({ plan });
     await memo('plan:final', async () => ctx.plan);
     let done = await ledgerKeys();
+    ctx.rows = Number((await db.query('select count(*)::int as n from public.products')).rows[0].n);
     if (!done.has('expand:add_columns')) await phase('rehearse');
     const rehearsal = await memo('rehearsal', () => runtime.call('operator', 'rehearse', ctx.plan, ctx));
     set({ rehearsal });
@@ -517,19 +525,28 @@ export function createRun({
     }
   }
 
+  function occupy(work) {
+    const slot = work.finally(() => { if (running === slot) running = null; });
+    running = slot;
+    return slot;
+  }
+
   /** One activity at a time: a start during a stop or an undo waits for it to finish. */
   function start() {
-    if (running && (stopping || undoing)) return running.catch(() => {}).then(start);
-    running ??= loop().finally(() => { running = null; });
-    return running;
+    if (running && !stopping && !undoing) return running;
+    request += 1;
+    const mine = request;
+    if (running) return running.catch(() => {}).then(() => (mine === request ? start() : snapshot()));
+    return occupy(loop());
   }
 
   return {
     start,
     /** Stops at the next safe point and resolves once nothing is in flight. */
     async stop() {
+      request += 1;
       stopping = true;
-      await running;
+      while (running) await running.catch(() => {});
       return snapshot();
     },
     snapshot,
@@ -550,12 +567,16 @@ export function createRun({
       return () => listeners.delete(fn);
     },
     /** Puts the old column back from the archive after a contract, or removes the new columns before one. */
-    async undo() {
+    undo() {
       if (undoing) return running;
-      await this.stop();
       undoing = true;
-      running = undoLoop().finally(() => { running = null; undoing = false; });
-      return running;
+      request += 1;
+      stopping = true;
+      const before = running;
+      return occupy((async () => {
+        await before?.catch(() => {});
+        try { return await undoLoop(); } finally { undoing = false; }
+      })());
     },
   };
 }

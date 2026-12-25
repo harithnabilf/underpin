@@ -112,7 +112,7 @@ export function createRuntime({ db, trace, faults, tools, roles, sleep = realSle
     }
 
     const context = { db, ...ctx };
-    const timeoutMs = tool.timeoutMs ?? p.timeoutMs;
+    const timeoutMs = (typeof tool.timeoutMs === 'function' ? tool.timeoutMs(args, context) : tool.timeoutMs) ?? p.timeoutMs;
 
     for (let attempt = 1; ; attempt += 1) {
       const breaker = breakerFor(toolName);

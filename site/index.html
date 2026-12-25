@@ -55,7 +55,7 @@
         <button data-testid="hang" data-fault="hang" disabled><b>Hang a tool</b><small>Next tool call never answers</small></button>
         <button data-testid="garbage" data-fault="garbage" disabled><b>Return garbage</b><small>Next tool reply breaks its contract</small></button>
         <button data-testid="corrupt" data-fault="corrupt" disabled><b>Corrupt 7 rows</b><small>Writes wrong prices past the trigger</small></button>
-        <button data-testid="model-out" data-fault="model" disabled><b>Knock out the model</b><small>Next 3 agent decisions fail</small></button>
+        <button data-testid="model-out" data-fault="model" disabled><b>Knock out the model</b><small>Next decision fails, backup rules step in</small></button>
       </div>
       <p class="break-say" id="break-say" role="status"></p>
     </div>
