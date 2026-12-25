@@ -5,7 +5,7 @@ Underpin is a crew of agents that changes a messy text price column into an inte
 The agents decide what to do. A small deterministic kernel decides whether it may happen. Agents never write SQL; they choose from a closed set of typed operations, and the kernel compiles, checks and records each one.
 
 - Live demo: <https://underpin.harithnabilf.workers.dev>
-- Demo video: VIDEO_URL (it shows the rule-based agents, with no language model)
+- Demo video: https://youtu.be/zjSULfHciLA (it shows the rule-based agents, with no language model)
 
 ## Try it
 
