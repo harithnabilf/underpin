@@ -19,7 +19,7 @@ test('a run killed twice with SIGKILL ends where an untouched run ends', { timeo
     const lost = [{ target: 'apply_op', kind: 'lost_ack', count: 1 }];
     const plan = {
       seed: 0,
-      killsMs: [Math.round(run.ms * 0.6), Math.round(run.ms * 0.5)],
+      kills: [0.5, 0.2].map((share) => ({ from: 'engine', ms: Math.round(run.engineMs * share) })),
       faults: [lost, lost, lost],
     };
     const result = await runSeed({ plan, ...size, control, original, base });

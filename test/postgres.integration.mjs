@@ -1,0 +1,102 @@
+/**
+ * Runs the engine against a real Postgres server with several connections.
+ * Usage: PG_URL=postgres://postgres@localhost:5433/postgres node test/postgres.integration.mjs
+ * It creates and drops public.products and the underpin schema, so point it at a throwaway database.
+ */
+import assert from 'node:assert/strict';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import pg from 'pg';
+import { openPg } from '../site/src/db/postgres.js';
+import { bootstrapSql, resetSql, seedSql } from '../site/src/db/schema.js';
+import { createTrace } from '../site/src/core/trace.js';
+import { createFaults } from '../site/src/core/faults.js';
+import { createRules } from '../site/src/model/rules.js';
+import { createRun } from '../site/src/orchestrator.js';
+
+const url = process.env.PG_URL;
+if (!url) {
+  console.log('PG_URL is not set, skipping');
+  process.exit(0);
+}
+const ROWS = Number(process.env.ROWS ?? 20000);
+const db = openPg({ url });
+await db.open();
+const run = async (sql) => { for (const s of [].concat(sql)) await db.exec(typeof s === 'string' ? s : s.sql); };
+await run(resetSql());
+await run(bootstrapSql());
+await run(seedSql(ROWS));
+
+const version = (await db.query('show server_version')).rows[0].server_version;
+const trace = createTrace({});
+const faults = createFaults({ trace });
+const rules = createRules();
+const crew = createRun({
+  db, model: rules, fallback: rules, trace, faults, runId: 'pg-1', goal: 'integration test',
+  options: { batchSize: 500, quietMs: 500, autoAnswers: { ambiguous: 'thousands', contract: true } },
+});
+
+// A second session holds a lock on the table, as a long report would, when the first DDL arrives.
+const blocker = new pg.Client({ connectionString: url });
+await blocker.connect();
+let released = 0;
+let blockedAt = 0;
+trace.subscribe((e) => {
+  if (e.type === 'run.phase' && e.phase === 'expand' && !blockedAt) {
+    blockedAt = Date.now();
+    blocker.query('begin').then(() => blocker.query('lock table public.products in access share mode'));
+    setTimeout(() => blocker.query('commit').then(() => { released = Date.now(); }), 3500);
+  }
+});
+
+// Four sessions write through the old and new columns for the whole run.
+const apps = { oldOk: 0, newOk: 0, failed: 0, maxMs: 0, errors: {} };
+let writing = true;
+let oldApp = true;
+const pool = new pg.Pool({ connectionString: url, max: 4, options: '-c lock_timeout=10000' });
+const hasNew = async () => (await pool.query("select 1 from information_schema.columns where table_schema='public' and table_name='products' and column_name='price_minor'")).rowCount > 0;
+const writer = async (n) => {
+  for (let i = 0; writing; i++) {
+    const id = 1 + ((i * 7919 + n * 104729) % ROWS);
+    const useNew = n % 2 === 1;
+    if (useNew ? !(await hasNew()) : !oldApp) { await new Promise((r) => setTimeout(r, 20)); continue; }
+    const t = Date.now();
+    try {
+      if (useNew) await pool.query("update public.products set price_minor=$1, price_currency='MYR' where id=$2", [100 + (i % 5000), id]);
+      else await pool.query('update public.products set price=$1 where id=$2', [`RM ${1 + (i % 90)}.50`, id]);
+      apps[useNew ? 'newOk' : 'oldOk']++;
+      apps.maxMs = Math.max(apps.maxMs, Date.now() - t);
+    } catch (e) {
+      apps.failed++;
+      apps.errors[e.code ?? e.message] = (apps.errors[e.code ?? e.message] ?? 0) + 1;
+    }
+  }
+};
+const writers = [0, 1, 2, 3].map(writer);
+trace.subscribe((e) => { if (e.type === 'run.phase' && e.phase === 'approve') oldApp = false; });
+
+const started = Date.now();
+await crew.start();
+writing = false;
+await Promise.all(writers);
+
+const lockTimeouts = trace.events.filter((e) => e.type === 'tool.fail' && /lock timeout|55P03/i.test(`${e.error} ${e.kind}`));
+const cols = (await db.query("select column_name from information_schema.columns where table_schema='public' and table_name='products' order by 1")).rows.map((r) => r.column_name);
+const [{ n: dup }] = (await db.query('select count(*)::int - count(distinct step_key)::int as n from underpin.ledger where run_id=$1', ['pg-1'])).rows;
+const contractMs = trace.events.filter((e) => e.type === 'tool.ok' && e.tool === 'apply_op').at(-1)?.ms;
+const result = {
+  date: new Date().toISOString(), server: `PostgreSQL ${version}`, rows: ROWS, status: crew.snapshot().status,
+  seconds: (Date.now() - started) / 1000, connections: 'engine pool plus 4 writers plus 1 blocker',
+  lockTimeoutsWhileBlocked: lockTimeouts.length, blockerHeldMs: released - blockedAt,
+  writes: apps, lastOperationMs: contractMs, ledgerDuplicates: dup, finalColumns: cols,
+};
+console.log(JSON.stringify(result, null, 2));
+assert.equal(result.status, 'done');
+assert.ok(!cols.includes('price') && cols.includes('price_minor'));
+assert.ok(lockTimeouts.length >= 1, 'the held lock should make at least one DDL attempt time out');
+assert.equal(dup, 0);
+mkdirSync('docs/results', { recursive: true });
+writeFileSync('docs/results/postgres.json', `${JSON.stringify(result, null, 2)}\n`);
+await blocker.end();
+await pool.end();
+await db.close();
+process.exit(0);

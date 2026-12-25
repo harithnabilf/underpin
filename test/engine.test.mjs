@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openNodeDb } from '../site/src/db/node.js';
 import { seedSql } from '../site/src/db/schema.js';
 import { createRun } from '../site/src/orchestrator.js';
@@ -173,6 +176,27 @@ test('a planner that asks for apply_op is denied', async (t) => {
   await settled(c.run);
   assert.ok(c.seen('tool.denied').every((e) => e.agent === 'planner' && e.tool === 'apply_op'));
   assert.ok(c.seen('tool.denied').length > 0 && c.seen('model.fallback').length > 0);
+});
+
+test('a database killed mid backfill is waited for, then the same run carries on', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'underpin-'));
+  const db = await openNodeDb({ dir });
+  await db.open();
+  t.after(async () => { await db.close(); await rm(dir, { recursive: true, force: true }); });
+  await db.exec(seedSql(ROWS));
+  const { run, seen, model } = crew(db, { options: { batchDelayMs: 15 } });
+  const going = settled(run);
+  await until(() => run.snapshot().batches.done >= 3, 'three batches');
+  const asked = model.calls;
+  await db.kill();
+  await until(() => seen('db.dead').length === 1, 'the run to notice');
+  await db.open();
+  const end = await going;
+  assert.equal(end.epoch, 2);
+  assert.equal(model.calls, asked + 2, 'only the verifier was asked after the kill');
+  assert.ok(seen('kernel.reconcile')[0].committed >= 6);
+  const { rows: [c] } = await db.query("select count(*)::int as c from underpin.ledger where step_key like 'backfill:%'");
+  assert.equal(c.c, 15);
 });
 
 test('an older process is fenced out once another takes over', async (t) => {

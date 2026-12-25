@@ -32,8 +32,12 @@ export function rngFrom(seed) {
 }
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 
-/** Runs the CLI once. Kills it after killAfterMs when that is given. */
-export function launch({ dir, rows, batch, faults = [], killAfterMs = null, noReconcile = false }) {
+/**
+ * Runs the CLI once. `kill` is null or {from, ms}: ms after the process starts
+ * ('spawn') or after the engine prints its first event ('engine'). Booting
+ * Postgres takes most of a run, so timing only from the start would rarely hit a phase.
+ */
+export function launch({ dir, rows, batch, faults = [], kill = null, noReconcile = false }) {
   return new Promise((resolve) => {
     const env = { ...process.env, UNDERPIN_FAULTS: JSON.stringify(faults) };
     delete env.UNDERPIN_NO_RECONCILE;
@@ -46,13 +50,22 @@ export function launch({ dir, rows, batch, faults = [], killAfterMs = null, noRe
     let err = '';
     let killed = false;
     let timedOut = false;
-    child.stdout.on('data', (d) => { out += d; });
+    let engineAt = null;
+    let timer = null;
+    const armKill = () => {
+      timer = setTimeout(() => { killed = true; child.kill('SIGKILL'); }, kill.ms);
+    };
+    child.stdout.on('data', (d) => {
+      out += d;
+      if (engineAt !== null || !out.includes('"type":"run.')) return;
+      engineAt = performance.now();
+      if (kill?.from === 'engine') armKill();
+    });
     child.stderr.on('data', (d) => { err += d; });
-    const kill = killAfterMs === null ? null
-      : setTimeout(() => { killed = true; child.kill('SIGKILL'); }, killAfterMs);
+    if (kill?.from === 'spawn') armKill();
     const limit = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, MAX_LAUNCH_MS);
     child.on('close', (code, signal) => {
-      clearTimeout(kill);
+      clearTimeout(timer);
       clearTimeout(limit);
       const events = out.split('\n').flatMap((l) => {
         try { return [JSON.parse(l)]; } catch { return []; }
@@ -63,6 +76,7 @@ export function launch({ dir, rows, batch, faults = [], killAfterMs = null, noRe
         killed: killed && signal === 'SIGKILL',
         timedOut,
         ms: Math.round(performance.now() - startedAt),
+        engineMs: engineAt === null ? 0 : Math.round(performance.now() - engineAt),
         lastPhase: events.findLast((e) => e.type === 'run.phase')?.phase ?? 'boot',
         adopted: count('tool.adopted'),
         fired: events.filter((e) => e.type === 'fault.fired').map((e) => `${e.target}:${e.kind}`),
@@ -136,7 +150,7 @@ export function compare(state, control, original) {
 }
 
 /** The kills and faults of one seed, fixed before the run starts. */
-export function planFor(seed, controlMs) {
+export function planFor(seed, { bootMs, engineMs }) {
   const rng = rngFrom(seed * 7919);
   const tools = ['apply_op', 'rehearse', 'dry_run_plan', 'verify_full', 'profile_column', 'model', '*', '*effect'];
   const faultSet = () => Array.from({ length: 1 + Math.floor(rng() * 3) }, () => {
@@ -146,7 +160,10 @@ export function planFor(seed, controlMs) {
   const kills = 1 + Math.floor(rng() * 4);
   return {
     seed,
-    killsMs: Array.from({ length: kills }, () => Math.round(rng() * controlMs)),
+    // Later kills get a shorter window, because a restarted run has less left to do.
+    kills: Array.from({ length: kills }, (_, i) => (rng() < 0.15
+      ? { from: 'spawn', ms: Math.round(rng() * bootMs) }
+      : { from: 'engine', ms: Math.round((rng() * engineMs) / (i + 1)) })),
     faults: Array.from({ length: kills + 1 }, faultSet),
   };
 }
@@ -156,10 +173,10 @@ export async function runSeed({ plan, rows, batch, control, original, base, noRe
   const dir = await mkdtemp(path.join(base, `seed-${plan.seed}-`));
   const launches = [];
   try {
-    for (let i = 0; i <= plan.killsMs.length; i++) {
+    for (let i = 0; i <= plan.kills.length; i++) {
       const r = await launch({
         dir, rows, batch, noReconcile, faults: plan.faults[i],
-        killAfterMs: i < plan.killsMs.length ? plan.killsMs[i] : null,
+        kill: plan.kills[i] ?? null,
       });
       launches.push(r);
       if (!r.killed) break;
@@ -173,7 +190,7 @@ export async function runSeed({ plan, rows, batch, control, original, base, noRe
       seed: plan.seed,
       pass: problems.length === 0,
       problems,
-      killsPlanned: plan.killsMs.length,
+      killsPlanned: plan.kills.length,
       killsLanded: launches.filter((l) => l.killed).length,
       killedIn: launches.filter((l) => l.killed).map((l) => l.lastPhase),
       restarts: launches.length - 1,
@@ -230,8 +247,8 @@ function markdown(report) {
     `- Machine: ${report.machine.cpu}, ${report.machine.cores} cores, ${report.machine.memoryGb} GB, ${report.machine.os}, Node ${report.machine.node}`,
     `- Table: ${report.rows} synthetic rows, batches of ${report.batch}`,
     '- Agents: rule-based (no LLM). Database: PGlite on disk, one process per run',
-    `- Control: ${report.control.runs} uninterrupted runs side by side, slowest ${report.control.ms} ms, ${report.control.ledgerSteps} ledger steps`, '',
-    'Each seed starts the CLI with random armed faults, kills the process with SIGKILL 1 to 4 times at random moments across the control run time, then lets it finish. A run passes when the process exits 0 and the database on disk has the same final table as the control, the same ledger steps with the same row counts, and an archive equal to the original old column. A planned kill does not land if the process finishes first. "boot" means the process died before it printed a phase.', '',
+    `- Control: ${report.control.runs} uninterrupted runs side by side, slowest ${report.control.ms} ms in all and ${report.control.engineMs} ms after boot, ${report.control.ledgerSteps} ledger steps`, '',
+    'Each seed starts the CLI with random armed faults, kills the process with SIGKILL 1 to 4 times at random moments, then lets it finish. A run passes when the process exits 0 and the database on disk has the same final table as the control, the same ledger steps with the same row counts, and an archive equal to the original old column. About 15% of kills are timed from process start across the boot, the rest from the first engine event across the time the control needed after boot (halved for the second kill, a third for the third, and so on). A planned kill does not land if the process finishes first. "boot" means the process died before it printed a phase.', '',
     ...part('With the ledger lookup', 'The normal build.', report.main),
     ...(report.ablation ? part('Ablation: ledger lookup switched off',
       'The same seeds, planned kills and faults with `UNDERPIN_NO_RECONCILE=1`, so a retry no longer checks whether the step already committed. The ledger table and its primary key are still there.', report.ablation) : []),
@@ -262,10 +279,11 @@ async function main() {
       const problems = compare(c.state, control, original);
       if (problems.length) throw new Error(`control run is not clean: ${problems.join('; ')}`);
     }
-    const controlMs = Math.max(...controls.map((c) => c.run.ms));
-    console.log(`control: ${controlMs} ms, ${control.ledger.length} ledger steps`);
+    const slowest = (key) => Math.max(...controls.map((c) => c.run[key]));
+    const timing = { ms: slowest('ms'), engineMs: slowest('engineMs'), bootMs: Math.max(...controls.map((c) => c.run.ms - c.run.engineMs)) };
+    console.log(`control: ${timing.ms} ms (${timing.engineMs} ms after boot), ${control.ledger.length} ledger steps`);
 
-    const plans = Array.from({ length: runs }, (_, i) => planFor(firstSeed + i, controlMs));
+    const plans = Array.from({ length: runs }, (_, i) => planFor(firstSeed + i, timing));
     const batchOf = async (label, noReconcile) => {
       const results = await pool(plans, jobs, async (plan) => {
         const r = await runSeed({ plan, rows, batch, control, original, base, noReconcile });
@@ -283,7 +301,7 @@ async function main() {
       tookSeconds: Math.round((Date.now() - startedAt) / 1000),
       machine: { cpu: cpus()[0].model, cores: cpus().length, memoryGb: Math.round(totalmem() / 2 ** 30), os: `${process.platform} ${release()}`, node: process.version },
       rows, batch, jobs,
-      control: { runs: jobs, ms: controlMs, ledgerSteps: control.ledger.length, tableDigest: control.table.d, archiveDigest: original },
+      control: { runs: jobs, ...timing, ledgerSteps: control.ledger.length, tableDigest: control.table.d, archiveDigest: original },
       main: main_, ablation, plans,
     };
     await mkdir(f.out, { recursive: true });

@@ -421,6 +421,15 @@ export function createRun({
     trace.emit('run.done', { runId, epoch: ctx.epoch });
   }
 
+  async function lostOwnership() {
+    try {
+      const { rows } = await db.query('select epoch from underpin.runs where run_id = $1', [runId]);
+      return rows.length > 0 && Number(rows[0].epoch) !== ctx.epoch;
+    } catch {
+      return false;
+    }
+  }
+
   async function loop() {
     stopping = false;
     let restart = false;
@@ -437,9 +446,10 @@ export function createRun({
           return snapshot();
         }
         if (!isGone(err)) {
-          const no = refusal(err);
-          const message = no?.code === 'FENCED' ? 'Another process took over this run, so this one stopped' : err.message;
-          if (no?.code === 'FENCED') trace.emit('kernel.refuse', no);
+          // Reads are not fenced, so an outdated process can also fail on a table the new owner has moved on.
+          const fenced = refusal(err)?.code === 'FENCED' || await lostOwnership();
+          const message = fenced ? 'Another process took over this run, so this one stopped' : err.message;
+          if (fenced) trace.emit('kernel.refuse', { code: 'FENCED', detail: message });
           set({ status: 'failed', gate: null, error: message });
           trace.emit('run.failed', { error: message });
           return snapshot();
