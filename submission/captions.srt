@@ -9,15 +9,15 @@ Postgres in a browser tab: 20,000 synthetic messy
 prices, and two simulated apps writing to them.
 
 3
-00:00:12,771 --> 00:00:15,753
+00:00:12,770 --> 00:00:15,752
 Underpin is a crew of agents that does the change.
 
 4
-00:00:15,773 --> 00:00:20,462
+00:00:15,772 --> 00:00:20,461
 The surveyor samples the column, and the planner picks from a fixed set of conversions.
 
 5
-00:00:20,482 --> 00:00:25,939
+00:00:20,481 --> 00:00:25,938
 The reviewer tries that plan on every row, finds
 formats the sample missed, and rejects it.
 
@@ -30,69 +30,69 @@ One format has two readings: 1,250.
 The crew won't guess, so it asks me. I say thousands.
 
 8
-00:00:33,358 --> 00:00:38,345
+00:00:33,356 --> 00:00:38,343
 It rehearses on a copy, including the undo, then moves real rows in batches.
 
 9
-00:00:39,210 --> 00:00:43,216
+00:00:38,759 --> 00:00:42,765
 Now I pull the plug. The database process is killed, mid run.
 
 10
-00:00:43,236 --> 00:00:46,943
+00:00:42,785 --> 00:00:46,492
 Each cell here is a row, so you can see exactly where it stopped.
 
 11
-00:00:47,116 --> 00:00:50,397
+00:00:46,665 --> 00:00:49,946
 I'll reload the tab too, so nothing is left in memory.
 
 12
-00:00:50,417 --> 00:00:56,578
+00:00:49,966 --> 00:00:56,127
 Resume. Every batch was committed together with its
 ledger entry, so it reads the ledger and carries on.
 
 13
-00:00:56,752 --> 00:01:01,761
+00:00:56,302 --> 00:01:01,311
 Next, I lose an acknowledgement: the write lands, but the reply never arrives.
 
 14
-00:01:01,781 --> 00:01:06,512
+00:01:01,331 --> 00:01:06,062
 Before it retries, the tool checks the ledger, finds the work done, and adopts it.
 
 15
-00:01:06,687 --> 00:01:09,456
+00:01:06,236 --> 00:01:09,005
 Dropping the old column needs my approval.
 
 16
-00:01:09,476 --> 00:01:13,119
+00:01:09,025 --> 00:01:12,668
 First I corrupt some migrated rows, then approve anyway.
 
 17
-00:01:13,139 --> 00:01:21,582
+00:01:12,688 --> 00:01:21,131
 The drop checks every row under its lock, so it refuses. The verifier
 finds the bad rows, they get repaired, and I have to approve again.
 
 18
-00:01:21,756 --> 00:01:25,549
+00:01:21,305 --> 00:01:25,098
 It still refuses, because the old app is writing to that column.
 
 19
-00:01:25,569 --> 00:01:29,660
+00:01:25,118 --> 00:01:29,209
 I switch the old app off. Once it has been quiet, the drop goes through.
 
 20
-00:01:32,450 --> 00:01:36,371
+00:01:31,990 --> 00:01:35,911
 The old values were archived first, so I can undo the drop, too.
 
 21
-00:01:36,544 --> 00:01:45,009
+00:01:36,085 --> 00:01:44,550
 The agents in this recording are rule-based (no LLM). A live
 model plugs into the same interface and the same typed tools.
 
 22
-00:01:45,029 --> 00:01:53,131
-In 40 seeded test runs I killed the process 80 times. 40
+00:01:44,570 --> 00:01:53,077
+In 40 seeded test runs I killed the process 91 times. 40
 of 40 ended with the same data as an uninterrupted run.
 
 23
-00:01:53,151 --> 00:01:56,602
+00:01:53,097 --> 00:01:56,548
 Narration is synthetic (Kokoro). The product and the run are real.

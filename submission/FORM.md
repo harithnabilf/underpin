@@ -48,9 +48,9 @@ Two model providers sit behind one interface. Without a key, the agents follow w
 
 I ran the migration 40 times on 2,000 rows from fixed seeds, with random tool and model faults, killing the process with SIGKILL at random moments. 91 kills landed. All 40 runs ended with the same table, ledger steps and archive as an uninterrupted run. In 27 cases a step had already committed, and the retry adopted it from the ledger.
 
-With the ledger lookup switched off, the same seeds gave 23 of 40. The other 17 stopped with errors such as "column already exists".
+With the ledger lookup switched off, the same seeds gave 23 of 40. The other 17 stopped with a duplicate key error, because they repeated a finished step and the ledger refused the second entry.
 
-Two earlier attempts each passed 39 of 40, and each failure was a real bug. In the first, a hung rehearsal waited out a 60-second limit twice, so time limits now depend on the size of the table. In the second, the kill hit the instant in which Postgres creates its lock file. The file stayed empty and Postgres refused to open the database again, although the data was intact. The engine now clears that leftover. Both logs are in the repository.
+I ran this evaluation four times while fixing the engine, and these are the figures from the last. The earlier three passed 39, 40 and 39 of 40, and both failures were real bugs. In the first, a hung rehearsal waited out a 60-second limit twice, so time limits now depend on the size of the table. In the other, the kill hit the instant in which Postgres creates its lock file. The file stayed empty and Postgres refused to open the database again, although the data was intact. The engine now clears that leftover. The records of both are in the repository.
 
 I also ran the engine against a Postgres 16 server, with 20,000 rows, four sessions writing and a fifth holding a lock, and crashed the server in the middle of the backfill. In the recorded run, the engine reopened the connection and finished. 19,679 app writes succeeded, 16 failed while the server was down, and none failed because of the migration. All 12,370 rows checked still held the last value their app was told was saved. The slowest write waited 2.0 seconds behind a schema change that was itself waiting for the lock.
 

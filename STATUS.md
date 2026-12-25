@@ -6,9 +6,9 @@ Branch `claude/affectionate-franklin-00y49q`, folder `zyrelyx/`. Deadline: befor
 
 | What | How it was tested | Result |
 | --- | --- | --- |
-| Engine, tools, agents, adapters, server file | `npm test` (Postgres in PGlite, provider replies stubbed) | 83 of 83 |
+| Engine, tools, agents, adapters, server file | `npm test` (Postgres in PGlite, provider replies stubbed) | 85 of 85 |
 | Recovery from kills and faults | `npm run chaos`, 40 seeds, 91 SIGKILLs landed | 40 of 40 matched an uninterrupted run. With the ledger lookup off, 23 of 40. Raw output in `docs/results/chaos.md` |
-| Same evaluation, two earlier attempts | Each before a fix | 39 of 40 both times. Logs in `docs/results/chaos-first-attempt.txt` and `chaos-second-attempt.md` |
+| Same evaluation, three earlier attempts | While the engine was being fixed | 39, 40 and 39 of 40. Records of the two failures in `docs/results/chaos-first-attempt.txt` and `chaos-second-attempt.md` |
 | Postgres 16.16 server, 4 writers, a held lock, one server crash | `test/postgres.integration.mjs`, run by hand | Finished, no app write failed because of the migration. `docs/results/postgres.json` |
 | The page in Chromium: run, plug, reload, resume, corrupt, refuse, approve, undo | `node test/e2e.mjs` | Passed |
 | Browser timings | `node scripts/measure.mjs 3` | `docs/results/browser.json` |

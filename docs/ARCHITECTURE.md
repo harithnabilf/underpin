@@ -164,6 +164,9 @@ In those tools a person supplies the conversion. Underpin concentrates on the st
 - The rule-based provider is not a language model. Its results say nothing about how well a live model would plan.
 - The sample data is synthetic, and we chose where its rare formats appear.
 - The kill evaluation runs without app traffic, so that final tables can be compared exactly. Writes during a migration are covered by `test/review.test.mjs`, `test/traffic.test.mjs` and the Postgres integration test instead.
+- Until the backfill reaches a row, null in the new columns means "not converted yet". If the new app sets both to null on such a row, that cannot be told apart from an unconverted row, and the backfill restores the old price.
+- If one update sets the old column and the new columns to different prices, the old text wins without an error.
+- One run per table at a time. A second run id started on the same table, in the short gap before the first has added its columns, could replace the parse functions.
 - The check for old writers sees any statement that writes the old column, even with an unchanged value. It cannot see an app that only reads it.
 - A value that matches a known pattern can still have the wrong meaning. A price with no currency gets the plan's default currency.
 - The archive keeps old values so the drop can be undone. It uses space until someone removes it.

@@ -56,11 +56,11 @@ Last recorded runs:
 
 | Check | Result |
 | --- | --- |
-| Tests | 83 of 83 |
+| Tests | 85 of 85 |
 | Chaos runs that ended with correct data | 40 of 40 matched an uninterrupted run ([chaos.md](docs/results/chaos.md)) |
 | Kills in those runs | 91 SIGKILLs, 27 finished steps adopted from the ledger instead of repeated |
 | The same runs with the ledger lookup switched off | 23 of 40 matched. The other 17 stopped with an error |
-| Earlier attempts at this evaluation, each before a fix | 39 of 40 because a hung rehearsal waited too long ([log](docs/results/chaos-first-attempt.txt)), then 39 of 40 because a kill left Postgres's lock file empty ([report](docs/results/chaos-second-attempt.md)) |
+| The three earlier attempts at this evaluation, while the engine was being fixed | 39 of 40 because a hung rehearsal waited too long ([log](docs/results/chaos-first-attempt.txt)), then 40 of 40, then 39 of 40 because a kill left Postgres's lock file empty ([report](docs/results/chaos-second-attempt.md)) |
 | Full run, 20,000 rows, in the browser | 35 to 37 s over 3 runs, including one kill with about 1 s of downtime and a 5 s wait for the old app to go quiet (4-core Xeon at 2.3 GHz, headless Chromium, [browser.json](docs/results/browser.json)) |
 | Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after the run resumed itself once. 19,679 app writes succeeded, 0 failed because of the migration, 16 failed while the server was down, and the slowest took 2.0 s. All 12,370 rows checked still held the last value their app was told was saved ([postgres.json](docs/results/postgres.json)) |
 | Runs with a live model | Not run. No key was available when this was recorded |
