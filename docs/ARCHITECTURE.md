@@ -99,6 +99,7 @@ The first six faults can be triggered from the page. The module names show where
 | Data drifts after approval | The transaction aborts with `DRIFT`. The approval is voided, rows are repaired and the person is asked again. | `tools/compile.js`, `orchestrator.js` | Corrupt rows while the approval card is open |
 | Schema changes after approval | The fingerprint no longer matches, so the approval is voided and a new card is made | `orchestrator.js` | In the page's SQL console, run `alter table products add column z int` while the approval card is open, then approve the old card |
 | A second process resumes the run | The older process fails its epoch check | `db/schema.js`, `tools/compile.js` | Start a second process against the same external Postgres. A PGlite data directory should only be opened by one process. |
+| Killed while Postgres is starting | A kill in the instant its lock file is created leaves the file empty, and Postgres would refuse to start again. The adapter removes a lock file that stays empty. | `db/node.js` | Covered by `test/adapters.test.mjs` |
 | Postgres server crashes | On an external server the adapter reopens the connection, and the run takes a new epoch and reads the ledger. | `db/postgres.js`, `orchestrator.js` | Run `test/postgres.integration.mjs` with `PG_CRASH_CMD` set |
 | Lock not available | The statement gives up after two seconds and is retried | `tools/compile.js`, `core/runtime.js` | Hold a lock from another session on an external Postgres |
 
@@ -140,10 +141,10 @@ Measured with `node scripts/measure.mjs 3`: three runs of 20,000 rows in batches
 
 | Measurement | Result |
 | --- | --- |
-| One backfill batch, median and worst | Median 235 to 248 ms, worst 465 ms |
-| Contract transaction | 296 to 436 ms for the whole tool call, lock included |
-| From "Restore power" to three more batches committed | 3.3 to 3.7 s |
-| Longest gap between successful app requests, with a kill and about 1 s of downtime | 2.5 to 2.6 s |
+| One backfill batch, median and worst | Median 253 to 265 ms, worst 524 ms |
+| Contract transaction | 296 to 329 ms for the whole tool call, lock included |
+| From "Restore power" to three more batches committed | 3.5 to 3.9 s |
+| Longest gap between successful app requests, with a kill and about 1 s of downtime | 2.6 to 2.8 s |
 
 ## Compared with existing tools
 

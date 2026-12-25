@@ -1,7 +1,7 @@
 {
   "command": "node scripts/chaos.mjs --runs 40",
-  "startedAt": "2026-12-25T08:22:54.838Z",
-  "tookSeconds": 269,
+  "startedAt": "2026-12-25T08:28:40.901Z",
+  "tookSeconds": 191,
   "machine": {
     "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
     "cores": 4,
@@ -14,9 +14,9 @@
   "jobs": 4,
   "control": {
     "runs": 4,
-    "ms": 9611,
-    "engineMs": 2149,
-    "bootMs": 7474,
+    "ms": 5470,
+    "engineMs": 1269,
+    "bootMs": 4359,
     "ledgerSteps": 26,
     "tableDigest": "1b8c7fe8a3aea62a950718b7a49a08d1",
     "archiveDigest": "743852d73fcccdeebd9cfddd8f2f73c3"
@@ -24,55 +24,56 @@
   "main": {
     "summary": {
       "runs": 40,
-      "passed": 39,
-      "failed": 1,
-      "kills": 81,
-      "restarts": 81,
+      "passed": 40,
+      "failed": 0,
+      "kills": 91,
+      "restarts": 91,
       "adoptedSteps": 27,
       "killedInPhase": {
         "rehearse": 25,
-        "review": 9,
-        "survey": 18,
+        "review": 11,
+        "ask": 4,
+        "survey": 22,
         "verify": 7,
-        "constrain": 5,
-        "backfill": 5,
-        "expand": 3,
-        "boot": 5,
+        "approve": 2,
+        "contract": 2,
+        "constrain": 2,
         "done": 1,
-        "plan": 1,
-        "approve": 1,
-        "contract": 1
+        "backfill": 6,
+        "expand": 3,
+        "boot": 6
       },
       "faultsFired": {
         "profile_column:garbage": 5,
         "dry_run_plan:error": 2,
         "rehearse:garbage": 10,
-        "model:hang": 5,
+        "model:hang": 6,
         "inspect_schema:error": 3,
         "dry_run_plan:hang": 6,
         "inspect_schema:hang": 7,
-        "dry_run_plan:garbage": 4,
-        "dry_run_plan:lost_ack": 5,
+        "dry_run_plan:garbage": 5,
+        "rehearse:lost_ack": 7,
         "model:garbage": 4,
-        "model:error": 6,
-        "apply_op:hang": 7,
-        "rehearse:error": 8,
-        "verify_full:error": 1,
-        "apply_op:garbage": 9,
-        "verify_full:lost_ack": 7,
-        "verify_full:garbage": 5,
-        "verify_full:hang": 3,
+        "model:error": 8,
+        "apply_op:hang": 3,
+        "rehearse:error": 10,
+        "verify_full:error": 2,
+        "apply_op:garbage": 11,
+        "verify_full:lost_ack": 10,
+        "verify_full:garbage": 1,
+        "verify_full:hang": 2,
         "apply_op:error": 9,
-        "profile_column:error": 6,
+        "profile_column:error": 7,
+        "dry_run_plan:lost_ack": 4,
         "inspect_schema:lost_ack": 3,
         "profile_column:lost_ack": 5,
-        "inspect_schema:garbage": 3,
-        "apply_op:lost_ack": 10,
+        "check_dependents:error": 1,
+        "inspect_schema:garbage": 4,
+        "apply_op:lost_ack": 6,
+        "check_dependents:hang": 1,
         "profile_column:hang": 5,
-        "rehearse:lost_ack": 4,
-        "rehearse:hang": 4,
-        "model:lost_ack": 2,
-        "test_transform:garbage": 1
+        "rehearse:hang": 3,
+        "model:lost_ack": 2
       }
     },
     "results": [
@@ -96,10 +97,10 @@
           "model:hang"
         ],
         "launchesMs": [
-          7689,
-          1349,
-          1560,
-          25388
+          4761,
+          802,
+          948,
+          22703
         ]
       },
       {
@@ -110,7 +111,7 @@
         "killsLanded": 3,
         "killedIn": [
           "review",
-          "review",
+          "ask",
           "rehearse"
         ],
         "restarts": 3,
@@ -120,10 +121,10 @@
           "dry_run_plan:hang"
         ],
         "launchesMs": [
-          7989,
-          1872,
-          2344,
-          3266
+          4760,
+          832,
+          1325,
+          2000
         ]
       },
       {
@@ -135,24 +136,24 @@
         "killedIn": [
           "survey",
           "survey",
-          "review"
+          "rehearse"
         ],
         "restarts": 3,
-        "adopted": 0,
+        "adopted": 1,
         "faultsFired": [
           "inspect_schema:hang",
           "model:hang",
           "dry_run_plan:garbage",
           "dry_run_plan:garbage",
-          "dry_run_plan:lost_ack",
+          "rehearse:lost_ack",
           "model:garbage",
           "model:error"
         ],
         "launchesMs": [
-          7847,
-          3109,
-          3875,
-          3276
+          5073,
+          1955,
+          1867,
+          1836
         ]
       },
       {
@@ -172,8 +173,8 @@
           "apply_op:hang"
         ],
         "launchesMs": [
-          8645,
-          10305
+          5486,
+          7747
         ]
       },
       {
@@ -193,9 +194,9 @@
           "verify_full:error"
         ],
         "launchesMs": [
-          4990,
-          2289,
-          2776
+          2360,
+          1022,
+          1721
         ]
       },
       {
@@ -218,9 +219,9 @@
           "apply_op:error"
         ],
         "launchesMs": [
-          6762,
-          1209,
-          16909
+          3523,
+          915,
+          16926
         ]
       },
       {
@@ -231,8 +232,8 @@
         "killsLanded": 3,
         "killedIn": [
           "review",
-          "verify",
-          "constrain"
+          "approve",
+          "contract"
         ],
         "restarts": 3,
         "adopted": 0,
@@ -243,10 +244,10 @@
           "apply_op:hang"
         ],
         "launchesMs": [
-          7254,
-          2772,
-          2162,
-          1162
+          3525,
+          1479,
+          1277,
+          856
         ]
       },
       {
@@ -254,11 +255,12 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 3,
-        "killsLanded": 1,
+        "killsLanded": 2,
         "killedIn": [
-          "review"
+          "review",
+          "approve"
         ],
-        "restarts": 1,
+        "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "profile_column:error",
@@ -267,8 +269,9 @@
           "verify_full:lost_ack"
         ],
         "launchesMs": [
-          4438,
-          1719
+          2568,
+          1537,
+          681
         ]
       },
       {
@@ -278,7 +281,7 @@
         "killsPlanned": 4,
         "killsLanded": 1,
         "killedIn": [
-          "backfill"
+          "verify"
         ],
         "restarts": 1,
         "adopted": 0,
@@ -289,8 +292,8 @@
           "model:garbage"
         ],
         "launchesMs": [
-          4968,
-          2897
+          2868,
+          980
         ]
       },
       {
@@ -298,23 +301,20 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 2,
-        "killsLanded": 2,
+        "killsLanded": 1,
         "killedIn": [
-          "expand",
           "constrain"
         ],
-        "restarts": 2,
+        "restarts": 1,
         "adopted": 1,
         "faultsFired": [
           "apply_op:error",
-          "apply_op:error",
-          "apply_op:garbage",
-          "apply_op:hang"
+          "check_dependents:error",
+          "apply_op:garbage"
         ],
         "launchesMs": [
-          5186,
-          3038,
-          7222
+          2383,
+          926
         ]
       },
       {
@@ -325,19 +325,18 @@
         "killsLanded": 2,
         "killedIn": [
           "survey",
-          "rehearse"
+          "done"
         ],
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "inspect_schema:hang",
-          "inspect_schema:garbage",
-          "rehearse:error"
+          "inspect_schema:garbage"
         ],
         "launchesMs": [
-          5726,
-          2501,
-          3278
+          2339,
+          1420,
+          414
         ]
       },
       {
@@ -347,18 +346,18 @@
         "killsPlanned": 4,
         "killsLanded": 1,
         "killedIn": [
-          "expand"
+          "backfill"
         ],
         "restarts": 1,
-        "adopted": 0,
+        "adopted": 1,
         "faultsFired": [
           "apply_op:lost_ack",
           "apply_op:error",
           "apply_op:error"
         ],
         "launchesMs": [
-          5011,
-          2470
+          2439,
+          1151
         ]
       },
       {
@@ -368,22 +367,22 @@
         "killsPlanned": 3,
         "killsLanded": 3,
         "killedIn": [
-          "verify",
-          "constrain",
+          "expand",
+          "contract",
           "constrain"
         ],
         "restarts": 3,
         "adopted": 1,
         "faultsFired": [
           "apply_op:lost_ack",
-          "verify_full:garbage",
-          "apply_op:hang"
+          "apply_op:garbage",
+          "check_dependents:hang"
         ],
         "launchesMs": [
-          5471,
-          2958,
-          3271,
-          1304
+          2716,
+          1525,
+          1549,
+          985
         ]
       },
       {
@@ -403,8 +402,8 @@
           "rehearse:garbage"
         ],
         "launchesMs": [
-          6781,
-          9732
+          2691,
+          8279
         ]
       },
       {
@@ -416,20 +415,21 @@
         "killedIn": [
           "rehearse",
           "rehearse",
-          "rehearse",
-          "rehearse"
+          "backfill",
+          "verify"
         ],
         "restarts": 4,
         "adopted": 0,
         "faultsFired": [
+          "verify_full:error",
           "verify_full:lost_ack"
         ],
         "launchesMs": [
-          7100,
-          1130,
-          1863,
-          1823,
-          4302
+          3071,
+          480,
+          1039,
+          1166,
+          1386
         ]
       },
       {
@@ -450,10 +450,10 @@
           "apply_op:error"
         ],
         "launchesMs": [
-          1385,
-          7238,
-          988,
-          3561
+          809,
+          3249,
+          531,
+          2221
         ]
       },
       {
@@ -463,17 +463,17 @@
         "killsPlanned": 1,
         "killsLanded": 1,
         "killedIn": [
-          "rehearse"
+          "backfill"
         ],
         "restarts": 1,
         "adopted": 1,
         "faultsFired": [
           "inspect_schema:lost_ack",
-          "rehearse:garbage"
+          "apply_op:garbage"
         ],
         "launchesMs": [
-          6516,
-          3555
+          3126,
+          1557
         ]
       },
       {
@@ -493,8 +493,8 @@
           "rehearse:garbage"
         ],
         "launchesMs": [
-          6940,
-          1696
+          4008,
+          3564
         ]
       },
       {
@@ -510,7 +510,7 @@
           "profile_column:lost_ack"
         ],
         "launchesMs": [
-          4074
+          5172
         ]
       },
       {
@@ -522,23 +522,23 @@
         "killedIn": [
           "survey",
           "survey",
-          "rehearse",
-          "rehearse"
+          "survey",
+          "survey"
         ],
         "restarts": 4,
         "adopted": 0,
         "faultsFired": [
           "profile_column:hang",
           "profile_column:lost_ack",
-          "rehearse:garbage",
+          "profile_column:error",
           "rehearse:error"
         ],
         "launchesMs": [
-          5143,
-          1088,
-          1865,
-          1002,
-          2073
+          5114,
+          677,
+          1505,
+          1540,
+          2770
         ]
       },
       {
@@ -549,21 +549,21 @@
         "killsLanded": 2,
         "killedIn": [
           "rehearse",
-          "backfill"
+          "rehearse"
         ],
         "restarts": 2,
-        "adopted": 2,
+        "adopted": 1,
         "faultsFired": [
           "rehearse:lost_ack",
           "rehearse:error",
           "rehearse:garbage",
-          "apply_op:error",
-          "apply_op:lost_ack"
+          "rehearse:error",
+          "rehearse:lost_ack"
         ],
         "launchesMs": [
-          3074,
-          1844,
-          2008
+          4347,
+          1088,
+          3853
         ]
       },
       {
@@ -571,35 +571,37 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 4,
-        "killsLanded": 3,
+        "killsLanded": 4,
         "killedIn": [
-          "rehearse",
-          "rehearse",
-          "rehearse"
+          "review",
+          "survey",
+          "review",
+          "backfill"
         ],
-        "restarts": 3,
-        "adopted": 0,
+        "restarts": 4,
+        "adopted": 1,
         "faultsFired": [
           "profile_column:garbage",
           "profile_column:garbage",
           "model:garbage",
+          "model:error",
           "apply_op:error",
-          "verify_full:garbage"
+          "apply_op:error",
+          "apply_op:garbage",
+          "model:error"
         ],
         "launchesMs": [
-          4210,
-          736,
-          1077,
-          2826
+          5086,
+          1318,
+          1119,
+          1858,
+          2922
         ]
       },
       {
         "seed": 23,
-        "pass": false,
-        "problems": [
-          "exit code 1: PGlite failed to initialize properly",
-          "final table cannot be compared: PGlite failed to initialize properly"
-        ],
+        "pass": true,
+        "problems": [],
         "killsPlanned": 2,
         "killsLanded": 2,
         "killedIn": [
@@ -609,12 +611,13 @@
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
-          "model:hang"
+          "model:hang",
+          "rehearse:error"
         ],
         "launchesMs": [
-          3422,
-          444,
-          261
+          4679,
+          228,
+          2394
         ]
       },
       {
@@ -622,17 +625,26 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 3,
-        "killsLanded": 0,
-        "killedIn": [],
-        "restarts": 0,
-        "adopted": 1,
+        "killsLanded": 3,
+        "killedIn": [
+          "rehearse",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 3,
+        "adopted": 0,
         "faultsFired": [
           "inspect_schema:garbage",
           "rehearse:error",
-          "apply_op:garbage"
+          "rehearse:error",
+          "rehearse:lost_ack",
+          "rehearse:hang"
         ],
         "launchesMs": [
-          4971
+          4309,
+          1390,
+          1178,
+          11013
         ]
       },
       {
@@ -642,27 +654,24 @@
         "killsPlanned": 3,
         "killsLanded": 3,
         "killedIn": [
-          "backfill",
-          "backfill",
-          "constrain"
+          "ask",
+          "rehearse",
+          "rehearse"
         ],
         "restarts": 3,
-        "adopted": 4,
+        "adopted": 2,
         "faultsFired": [
           "model:garbage",
           "dry_run_plan:lost_ack",
-          "apply_op:lost_ack",
-          "apply_op:lost_ack",
-          "apply_op:garbage",
-          "apply_op:hang",
-          "apply_op:lost_ack",
+          "rehearse:garbage",
+          "rehearse:lost_ack",
           "apply_op:lost_ack"
         ],
         "launchesMs": [
-          5010,
-          1379,
-          1728,
-          1826
+          3657,
+          892,
+          1130,
+          1742
         ]
       },
       {
@@ -672,21 +681,22 @@
         "killsPlanned": 3,
         "killsLanded": 3,
         "killedIn": [
-          "verify",
-          "verify",
-          "done"
+          "rehearse",
+          "ask",
+          "rehearse"
         ],
         "restarts": 3,
-        "adopted": 1,
+        "adopted": 2,
         "faultsFired": [
           "inspect_schema:garbage",
+          "rehearse:garbage",
           "apply_op:garbage"
         ],
         "launchesMs": [
-          4964,
-          666,
-          1438,
-          727
+          4568,
+          570,
+          1050,
+          1257
         ]
       },
       {
@@ -699,26 +709,25 @@
           "boot",
           "boot",
           "survey",
-          "verify"
+          "rehearse"
         ],
         "restarts": 4,
-        "adopted": 3,
+        "adopted": 4,
         "faultsFired": [
           "profile_column:lost_ack",
           "model:hang",
           "profile_column:error",
           "rehearse:garbage",
-          "verify_full:hang",
-          "verify_full:garbage",
+          "apply_op:garbage",
           "apply_op:garbage",
           "apply_op:garbage"
         ],
         "launchesMs": [
-          2427,
-          892,
-          4003,
-          2831,
-          1554
+          1395,
+          551,
+          3179,
+          1533,
+          2009
         ]
       },
       {
@@ -738,8 +747,8 @@
           "rehearse:error"
         ],
         "launchesMs": [
-          4129,
-          1818
+          3215,
+          1628
         ]
       },
       {
@@ -747,23 +756,28 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 4,
-        "killsLanded": 2,
+        "killsLanded": 4,
         "killedIn": [
           "survey",
-          "plan"
+          "survey",
+          "expand",
+          "backfill"
         ],
-        "restarts": 2,
+        "restarts": 4,
         "adopted": 0,
         "faultsFired": [
           "inspect_schema:error",
           "model:hang",
           "model:lost_ack",
-          "test_transform:garbage"
+          "inspect_schema:garbage",
+          "apply_op:error"
         ],
         "launchesMs": [
-          4670,
-          1320,
-          2718
+          2907,
+          970,
+          1800,
+          934,
+          1705
         ]
       },
       {
@@ -771,17 +785,21 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 3,
-        "killsLanded": 0,
-        "killedIn": [],
-        "restarts": 0,
+        "killsLanded": 2,
+        "killedIn": [
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "dry_run_plan:lost_ack",
-          "rehearse:error",
-          "verify_full:garbage"
+          "rehearse:error"
         ],
         "launchesMs": [
-          4520
+          3645,
+          1502,
+          1934
         ]
       },
       {
@@ -800,8 +818,8 @@
           "inspect_schema:error"
         ],
         "launchesMs": [
-          4350,
-          2713
+          4291,
+          1703
         ]
       },
       {
@@ -828,10 +846,10 @@
           "apply_op:error"
         ],
         "launchesMs": [
-          5682,
-          6300,
-          2314,
-          3048
+          4369,
+          3676,
+          1349,
+          1621
         ]
       },
       {
@@ -844,27 +862,26 @@
           "survey",
           "survey",
           "survey",
-          "rehearse"
+          "review"
         ],
         "restarts": 4,
-        "adopted": 2,
+        "adopted": 1,
         "faultsFired": [
           "profile_column:hang",
           "inspect_schema:hang",
           "inspect_schema:hang",
           "profile_column:error",
           "profile_column:error",
-          "rehearse:hang",
+          "dry_run_plan:garbage",
           "rehearse:garbage",
-          "apply_op:garbage",
           "verify_full:lost_ack"
         ],
         "launchesMs": [
-          4303,
-          2630,
-          541,
-          2073,
-          2034
+          3375,
+          2026,
+          400,
+          1583,
+          2492
         ]
       },
       {
@@ -872,20 +889,25 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 4,
-        "killsLanded": 1,
+        "killsLanded": 3,
         "killedIn": [
-          "backfill"
+          "rehearse",
+          "verify",
+          "boot"
         ],
-        "restarts": 1,
-        "adopted": 1,
+        "restarts": 3,
+        "adopted": 0,
         "faultsFired": [
           "profile_column:error",
           "rehearse:lost_ack",
-          "model:lost_ack"
+          "model:lost_ack",
+          "verify_full:lost_ack"
         ],
         "launchesMs": [
-          3492,
-          1387
+          2852,
+          1300,
+          861,
+          1401
         ]
       },
       {
@@ -893,17 +915,26 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 2,
-        "killsLanded": 0,
-        "killedIn": [],
-        "restarts": 0,
-        "adopted": 0,
+        "killsLanded": 2,
+        "killedIn": [
+          "verify",
+          "verify"
+        ],
+        "restarts": 2,
+        "adopted": 1,
         "faultsFired": [
           "dry_run_plan:error",
           "rehearse:error",
-          "verify_full:lost_ack"
+          "verify_full:lost_ack",
+          "verify_full:lost_ack",
+          "model:hang",
+          "verify_full:lost_ack",
+          "apply_op:garbage"
         ],
         "launchesMs": [
-          3895
+          3362,
+          1349,
+          1426
         ]
       },
       {
@@ -914,20 +945,19 @@
         "killsLanded": 2,
         "killedIn": [
           "review",
-          "rehearse"
+          "review"
         ],
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "dry_run_plan:hang",
           "model:error",
-          "rehearse:hang",
           "verify_full:lost_ack"
         ],
         "launchesMs": [
-          2871,
-          1668,
-          3403
+          3799,
+          1093,
+          2160
         ]
       },
       {
@@ -938,7 +968,7 @@
         "killsLanded": 2,
         "killedIn": [
           "survey",
-          "rehearse"
+          "backfill"
         ],
         "restarts": 2,
         "adopted": 1,
@@ -949,9 +979,9 @@
           "apply_op:hang"
         ],
         "launchesMs": [
-          3115,
-          2214,
-          7715
+          3533,
+          1427,
+          6460
         ]
       },
       {
@@ -961,20 +991,19 @@
         "killsPlanned": 2,
         "killsLanded": 2,
         "killedIn": [
-          "rehearse",
+          "ask",
           "rehearse"
         ],
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "model:error",
-          "rehearse:lost_ack",
           "verify_full:hang"
         ],
         "launchesMs": [
-          5600,
-          1857,
-          17944
+          3709,
+          974,
+          16577
         ]
       },
       {
@@ -997,10 +1026,10 @@
           "model:error"
         ],
         "launchesMs": [
-          315,
-          5257,
-          1111,
-          2639
+          183,
+          3573,
+          741,
+          2153
         ]
       },
       {
@@ -1008,22 +1037,16 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 4,
-        "killsLanded": 2,
-        "killedIn": [
-          "approve",
-          "contract"
-        ],
-        "restarts": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
         "adopted": 2,
         "faultsFired": [
           "apply_op:lost_ack",
-          "apply_op:lost_ack",
-          "apply_op:hang"
+          "apply_op:lost_ack"
         ],
         "launchesMs": [
-          5751,
-          1152,
-          1159
+          2294
         ]
       }
     ]
@@ -1031,52 +1054,52 @@
   "ablation": {
     "summary": {
       "runs": 40,
-      "passed": 20,
-      "failed": 20,
-      "kills": 73,
-      "restarts": 73,
+      "passed": 23,
+      "failed": 17,
+      "kills": 80,
+      "restarts": 80,
       "adoptedSteps": 0,
       "killedInPhase": {
-        "rehearse": 28,
-        "review": 7,
-        "survey": 19,
-        "expand": 3,
+        "rehearse": 27,
+        "review": 10,
+        "backfill": 5,
+        "survey": 18,
         "verify": 4,
-        "constrain": 1,
-        "boot": 5,
-        "ask": 1,
+        "constrain": 3,
+        "approve": 4,
+        "boot": 6,
         "plan": 1,
-        "approve": 1,
-        "backfill": 3
+        "expand": 1,
+        "ask": 1
       },
       "faultsFired": {
         "profile_column:garbage": 5,
         "dry_run_plan:error": 2,
-        "rehearse:garbage": 13,
+        "rehearse:garbage": 12,
         "inspect_schema:error": 3,
         "dry_run_plan:hang": 6,
-        "inspect_schema:hang": 6,
-        "model:hang": 5,
+        "inspect_schema:hang": 7,
+        "model:hang": 4,
         "dry_run_plan:garbage": 4,
-        "rehearse:hang": 9,
-        "apply_op:hang": 1,
-        "verify_full:error": 1,
-        "apply_op:garbage": 6,
-        "verify_full:lost_ack": 7,
+        "apply_op:lost_ack": 5,
+        "rehearse:hang": 7,
+        "rehearse:error": 11,
+        "verify_full:error": 3,
+        "apply_op:garbage": 5,
+        "verify_full:lost_ack": 4,
+        "apply_op:hang": 2,
         "profile_column:error": 6,
         "dry_run_plan:lost_ack": 4,
-        "verify_full:garbage": 2,
         "inspect_schema:lost_ack": 3,
         "profile_column:lost_ack": 5,
-        "apply_op:error": 7,
+        "model:garbage": 3,
+        "apply_op:error": 6,
         "inspect_schema:garbage": 4,
-        "rehearse:error": 10,
-        "profile_column:hang": 5,
+        "profile_column:hang": 4,
         "rehearse:lost_ack": 6,
-        "model:garbage": 2,
-        "apply_op:lost_ack": 5,
-        "model:error": 6,
-        "model:lost_ack": 1,
+        "verify_full:garbage": 1,
+        "model:error": 4,
+        "model:lost_ack": 2,
         "verify_full:hang": 1
       }
     },
@@ -1103,10 +1126,10 @@
           "rehearse:garbage"
         ],
         "launchesMs": [
-          7447,
-          1320,
-          1486,
-          2943
+          3750,
+          715,
+          621,
+          1470
         ]
       },
       {
@@ -1118,7 +1141,7 @@
         "killedIn": [
           "review",
           "rehearse",
-          "rehearse"
+          "backfill"
         ],
         "restarts": 3,
         "adopted": 0,
@@ -1127,34 +1150,43 @@
           "dry_run_plan:hang"
         ],
         "launchesMs": [
-          7262,
-          1445,
-          2280,
-          2391
+          3684,
+          732,
+          1376,
+          962
         ]
       },
       {
         "seed": 3,
-        "pass": true,
-        "problems": [],
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table differs from the control run",
+          "old column still there",
+          "ledger steps missing: backfill:1001-1100, backfill:1101-1200, backfill:1201-1300, backfill:1301-1400, backfill:1401-1500",
+          "archive differs from the original old column"
+        ],
         "killsPlanned": 4,
-        "killsLanded": 2,
+        "killsLanded": 3,
         "killedIn": [
           "survey",
-          "survey"
+          "survey",
+          "backfill"
         ],
-        "restarts": 2,
+        "restarts": 3,
         "adopted": 0,
         "faultsFired": [
           "inspect_schema:hang",
           "model:hang",
           "dry_run_plan:garbage",
-          "dry_run_plan:garbage"
+          "dry_run_plan:garbage",
+          "apply_op:lost_ack"
         ],
         "launchesMs": [
-          7718,
-          3155,
-          3244
+          3918,
+          1851,
+          1532,
+          975
         ]
       },
       {
@@ -1177,8 +1209,8 @@
           "rehearse:hang"
         ],
         "launchesMs": [
-          8622,
-          12831
+          4453,
+          11332
         ]
       },
       {
@@ -1189,18 +1221,18 @@
         "killsLanded": 2,
         "killedIn": [
           "rehearse",
-          "expand"
+          "rehearse"
         ],
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
-          "apply_op:hang",
+          "rehearse:error",
           "verify_full:error"
         ],
         "launchesMs": [
-          3344,
-          1318,
-          1497
+          2463,
+          1048,
+          1433
         ]
       },
       {
@@ -1219,7 +1251,7 @@
           "apply_op:garbage"
         ],
         "launchesMs": [
-          3937
+          2888
         ]
       },
       {
@@ -1227,20 +1259,25 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 3,
-        "killsLanded": 1,
+        "killsLanded": 3,
         "killedIn": [
-          "review"
+          "review",
+          "verify",
+          "constrain"
         ],
-        "restarts": 1,
+        "restarts": 3,
         "adopted": 0,
         "faultsFired": [
           "dry_run_plan:garbage",
           "dry_run_plan:hang",
-          "verify_full:lost_ack"
+          "verify_full:lost_ack",
+          "apply_op:hang"
         ],
         "launchesMs": [
-          4697,
-          1987
+          3396,
+          1394,
+          1356,
+          935
         ]
       },
       {
@@ -1251,36 +1288,31 @@
         "killsLanded": 3,
         "killedIn": [
           "review",
-          "verify",
-          "verify"
+          "backfill",
+          "approve"
         ],
         "restarts": 3,
         "adopted": 0,
         "faultsFired": [
           "profile_column:error",
           "dry_run_plan:hang",
-          "dry_run_plan:lost_ack",
-          "verify_full:lost_ack",
-          "verify_full:garbage"
+          "dry_run_plan:lost_ack"
         ],
         "launchesMs": [
-          3065,
-          2874,
-          2018,
-          2136
+          2328,
+          1748,
+          617,
+          1181
         ]
       },
       {
         "seed": 9,
-        "pass": false,
-        "problems": [
-          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
-          "final table cannot be compared: column \"price_minor\" does not exist"
-        ],
+        "pass": true,
+        "problems": [],
         "killsPlanned": 4,
         "killsLanded": 1,
         "killedIn": [
-          "rehearse"
+          "backfill"
         ],
         "restarts": 1,
         "adopted": 0,
@@ -1288,11 +1320,11 @@
           "inspect_schema:lost_ack",
           "profile_column:lost_ack",
           "dry_run_plan:garbage",
-          "rehearse:garbage"
+          "model:garbage"
         ],
         "launchesMs": [
-          4431,
-          3645
+          3409,
+          1018
         ]
       },
       {
@@ -1300,12 +1332,15 @@
         "pass": false,
         "problems": [
           "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
-          "final table cannot be compared: column \"price_minor\" does not exist"
+          "final table differs from the control run",
+          "old column still there",
+          "ledger steps missing: backfill:1001-1100, backfill:1101-1200, backfill:1201-1300, backfill:1301-1400, backfill:1401-1500",
+          "archive differs from the original old column"
         ],
         "killsPlanned": 2,
         "killsLanded": 1,
         "killedIn": [
-          "expand"
+          "backfill"
         ],
         "restarts": 1,
         "adopted": 0,
@@ -1315,30 +1350,34 @@
           "apply_op:garbage"
         ],
         "launchesMs": [
-          4528,
-          1595
+          4194,
+          1203
         ]
       },
       {
         "seed": 11,
-        "pass": true,
-        "problems": [],
+        "pass": false,
+        "problems": [
+          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
+          "final table cannot be compared: column \"price_minor\" does not exist"
+        ],
         "killsPlanned": 2,
         "killsLanded": 2,
         "killedIn": [
           "survey",
-          "constrain"
+          "rehearse"
         ],
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "inspect_schema:hang",
-          "inspect_schema:garbage"
+          "inspect_schema:garbage",
+          "rehearse:error"
         ],
         "launchesMs": [
-          5706,
-          2458,
-          3539
+          3968,
+          1536,
+          1567
         ]
       },
       {
@@ -1357,8 +1396,8 @@
           "apply_op:error"
         ],
         "launchesMs": [
-          7126,
-          3486
+          3791,
+          1837
         ]
       },
       {
@@ -1369,18 +1408,15 @@
           "final table cannot be compared: column \"price_minor\" does not exist"
         ],
         "killsPlanned": 3,
-        "killsLanded": 1,
-        "killedIn": [
-          "rehearse"
-        ],
-        "restarts": 1,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
         "adopted": 0,
         "faultsFired": [
-          "rehearse:garbage"
+          "apply_op:lost_ack"
         ],
         "launchesMs": [
-          6733,
-          2993
+          3789
         ]
       },
       {
@@ -1393,19 +1429,18 @@
         "killsPlanned": 1,
         "killsLanded": 1,
         "killedIn": [
-          "survey"
+          "review"
         ],
         "restarts": 1,
         "adopted": 0,
         "faultsFired": [
           "profile_column:garbage",
-          "profile_column:hang",
           "rehearse:garbage",
           "rehearse:hang"
         ],
         "launchesMs": [
-          6404,
-          19731
+          3198,
+          10942
         ]
       },
       {
@@ -1417,20 +1452,21 @@
         "killedIn": [
           "rehearse",
           "rehearse",
-          "rehearse",
-          "rehearse"
+          "verify",
+          "approve"
         ],
         "restarts": 4,
         "adopted": 0,
         "faultsFired": [
-          "verify_full:lost_ack"
+          "verify_full:error",
+          "verify_full:error"
         ],
         "launchesMs": [
-          5692,
-          1056,
-          2369,
-          2075,
-          1753
+          3389,
+          963,
+          944,
+          876,
+          1072
         ]
       },
       {
@@ -1451,10 +1487,10 @@
           "apply_op:error"
         ],
         "launchesMs": [
-          1444,
-          6187,
-          758,
-          3526
+          815,
+          3826,
+          552,
+          1714
         ]
       },
       {
@@ -1470,7 +1506,7 @@
           "inspect_schema:lost_ack"
         ],
         "launchesMs": [
-          6671
+          3514
         ]
       },
       {
@@ -1493,8 +1529,8 @@
           "rehearse:garbage"
         ],
         "launchesMs": [
-          6137,
-          3570
+          3562,
+          1247
         ]
       },
       {
@@ -1510,7 +1546,7 @@
           "profile_column:lost_ack"
         ],
         "launchesMs": [
-          5493
+          2769
         ]
       },
       {
@@ -1523,21 +1559,22 @@
           "survey",
           "survey",
           "rehearse",
-          "ask"
+          "rehearse"
         ],
         "restarts": 4,
         "adopted": 0,
         "faultsFired": [
           "profile_column:hang",
           "profile_column:lost_ack",
+          "rehearse:garbage",
           "rehearse:error"
         ],
         "launchesMs": [
-          5959,
-          1370,
-          1968,
-          1121,
-          3368
+          3040,
+          581,
+          1156,
+          473,
+          1487
         ]
       },
       {
@@ -1563,9 +1600,9 @@
           "rehearse:lost_ack"
         ],
         "launchesMs": [
-          5174,
-          1913,
-          3342
+          2797,
+          1077,
+          1882
         ]
       },
       {
@@ -1575,7 +1612,7 @@
         "killsPlanned": 4,
         "killsLanded": 4,
         "killedIn": [
-          "rehearse",
+          "review",
           "plan",
           "rehearse",
           "approve"
@@ -1592,11 +1629,11 @@
           "apply_op:garbage"
         ],
         "launchesMs": [
-          6156,
-          1383,
-          1883,
-          3238,
-          2667
+          2953,
+          652,
+          932,
+          1864,
+          1633
         ]
       },
       {
@@ -1616,30 +1653,36 @@
           "rehearse:error"
         ],
         "launchesMs": [
-          4969,
-          419,
-          4233
+          2909,
+          286,
+          2082
         ]
       },
       {
         "seed": 24,
-        "pass": false,
-        "problems": [
-          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
-          "final table cannot be compared: column \"price_minor\" does not exist"
-        ],
+        "pass": true,
+        "problems": [],
         "killsPlanned": 3,
-        "killsLanded": 0,
-        "killedIn": [],
-        "restarts": 0,
+        "killsLanded": 3,
+        "killedIn": [
+          "expand",
+          "verify",
+          "constrain"
+        ],
+        "restarts": 3,
         "adopted": 0,
         "faultsFired": [
           "inspect_schema:garbage",
           "rehearse:error",
-          "apply_op:garbage"
+          "apply_op:garbage",
+          "apply_op:lost_ack",
+          "apply_op:hang"
         ],
         "launchesMs": [
-          6884
+          3845,
+          1188,
+          1215,
+          6525
         ]
       },
       {
@@ -1650,17 +1693,26 @@
           "final table cannot be compared: column \"price_minor\" does not exist"
         ],
         "killsPlanned": 3,
-        "killsLanded": 0,
-        "killedIn": [],
-        "restarts": 0,
+        "killsLanded": 3,
+        "killedIn": [
+          "rehearse",
+          "rehearse",
+          "rehearse"
+        ],
+        "restarts": 3,
         "adopted": 0,
         "faultsFired": [
           "model:garbage",
           "dry_run_plan:lost_ack",
-          "apply_op:lost_ack"
+          "rehearse:lost_ack",
+          "rehearse:garbage",
+          "rehearse:lost_ack"
         ],
         "launchesMs": [
-          5639
+          3313,
+          1012,
+          1237,
+          946
         ]
       },
       {
@@ -1680,7 +1732,7 @@
           "apply_op:garbage"
         ],
         "launchesMs": [
-          5175
+          3574
         ]
       },
       {
@@ -1705,15 +1757,14 @@
           "model:hang",
           "profile_column:error",
           "rehearse:garbage",
-          "rehearse:garbage",
           "rehearse:garbage"
         ],
         "launchesMs": [
-          2429,
-          923,
-          4527,
-          3015,
-          4359
+          1407,
+          526,
+          2856,
+          1459,
+          745
         ]
       },
       {
@@ -1733,8 +1784,8 @@
           "rehearse:error"
         ],
         "launchesMs": [
-          5214,
-          2867
+          2908,
+          1320
         ]
       },
       {
@@ -1746,8 +1797,8 @@
         "killedIn": [
           "survey",
           "survey",
-          "backfill",
-          "backfill"
+          "constrain",
+          "approve"
         ],
         "restarts": 4,
         "adopted": 0,
@@ -1755,42 +1806,36 @@
           "inspect_schema:error",
           "model:hang",
           "model:lost_ack",
-          "inspect_schema:garbage",
-          "apply_op:error"
+          "inspect_schema:garbage"
         ],
         "launchesMs": [
-          4971,
-          1878,
-          3293,
-          2295,
-          2451
+          2984,
+          972,
+          1679,
+          1064,
+          1176
         ]
       },
       {
         "seed": 30,
-        "pass": false,
-        "problems": [
-          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
-          "final table differs from the control run",
-          "old column still there",
-          "ledger steps missing: backfill:1001-1100, backfill:101-200, backfill:1101-1200, backfill:1201-1300, backfill:1301-1400",
-          "archive differs from the original old column"
-        ],
+        "pass": true,
+        "problems": [],
         "killsPlanned": 3,
-        "killsLanded": 1,
+        "killsLanded": 2,
         "killedIn": [
-          "backfill"
+          "rehearse",
+          "rehearse"
         ],
-        "restarts": 1,
+        "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "dry_run_plan:lost_ack",
-          "rehearse:error",
-          "apply_op:lost_ack"
+          "rehearse:error"
         ],
         "launchesMs": [
-          5270,
-          1387
+          2770,
+          968,
+          1677
         ]
       },
       {
@@ -1798,22 +1843,19 @@
         "pass": true,
         "problems": [],
         "killsPlanned": 2,
-        "killsLanded": 2,
+        "killsLanded": 1,
         "killedIn": [
-          "survey",
-          "rehearse"
+          "survey"
         ],
-        "restarts": 2,
+        "restarts": 1,
         "adopted": 0,
         "faultsFired": [
           "inspect_schema:hang",
-          "inspect_schema:error",
-          "model:error"
+          "inspect_schema:error"
         ],
         "launchesMs": [
-          7923,
-          3064,
-          3058
+          3644,
+          1815
         ]
       },
       {
@@ -1824,29 +1866,24 @@
           "final table cannot be compared: column \"price_minor\" does not exist"
         ],
         "killsPlanned": 3,
-        "killsLanded": 3,
+        "killsLanded": 2,
         "killedIn": [
           "review",
-          "rehearse",
           "rehearse"
         ],
-        "restarts": 3,
+        "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "profile_column:lost_ack",
           "dry_run_plan:hang",
           "dry_run_plan:lost_ack",
           "rehearse:hang",
-          "rehearse:lost_ack",
-          "rehearse:hang",
-          "rehearse:lost_ack",
-          "rehearse:error"
+          "rehearse:lost_ack"
         ],
         "launchesMs": [
-          8776,
-          6319,
-          2310,
-          15030
+          4278,
+          3665,
+          1292
         ]
       },
       {
@@ -1869,6 +1906,7 @@
         "faultsFired": [
           "profile_column:hang",
           "inspect_schema:hang",
+          "inspect_schema:hang",
           "profile_column:error",
           "profile_column:error",
           "rehearse:hang",
@@ -1876,66 +1914,55 @@
           "rehearse:garbage"
         ],
         "launchesMs": [
-          6421,
-          2604,
-          1669,
-          2676,
-          2129
+          3403,
+          1645,
+          587,
+          1543,
+          1981
         ]
       },
       {
         "seed": 34,
-        "pass": false,
-        "problems": [
-          "exit code 1: duplicate key value violates unique constraint \"ledger_pkey\"",
-          "final table cannot be compared: column \"price_minor\" does not exist"
-        ],
+        "pass": true,
+        "problems": [],
         "killsPlanned": 4,
-        "killsLanded": 1,
+        "killsLanded": 3,
         "killedIn": [
-          "rehearse"
+          "rehearse",
+          "verify",
+          "boot"
         ],
-        "restarts": 1,
+        "restarts": 3,
         "adopted": 0,
         "faultsFired": [
           "profile_column:error",
-          "rehearse:lost_ack"
+          "rehearse:lost_ack",
+          "model:lost_ack",
+          "verify_full:lost_ack"
         ],
         "launchesMs": [
-          6163,
-          1750
+          3422,
+          1333,
+          588,
+          1209
         ]
       },
       {
         "seed": 35,
-        "pass": false,
-        "problems": [
-          "exit code 1: constraint \"products_price_pair\" for relation \"products\" already exists",
-          "old column still there",
-          "ledger steps missing: constrain:validate, contract:drop",
-          "archive differs from the original old column"
-        ],
+        "pass": true,
+        "problems": [],
         "killsPlanned": 2,
-        "killsLanded": 2,
-        "killedIn": [
-          "verify",
-          "verify"
-        ],
-        "restarts": 2,
+        "killsLanded": 0,
+        "killedIn": [],
+        "restarts": 0,
         "adopted": 0,
         "faultsFired": [
           "dry_run_plan:error",
           "rehearse:error",
-          "verify_full:lost_ack",
-          "verify_full:lost_ack",
-          "model:hang",
-          "verify_full:lost_ack",
-          "apply_op:garbage"
+          "verify_full:lost_ack"
         ],
         "launchesMs": [
-          6580,
-          2112,
-          1191
+          3527
         ]
       },
       {
@@ -1946,20 +1973,19 @@
         "killsLanded": 2,
         "killedIn": [
           "review",
-          "rehearse"
+          "ask"
         ],
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "dry_run_plan:hang",
           "model:error",
-          "rehearse:hang",
           "verify_full:lost_ack"
         ],
         "launchesMs": [
-          5694,
-          1697,
-          2159
+          2774,
+          1291,
+          1977
         ]
       },
       {
@@ -1979,15 +2005,14 @@
         "adopted": 0,
         "faultsFired": [
           "profile_column:garbage",
-          "model:error",
           "rehearse:garbage",
           "rehearse:hang",
           "rehearse:hang"
         ],
         "launchesMs": [
-          3770,
-          2516,
-          19397
+          3057,
+          1484,
+          19391
         ]
       },
       {
@@ -1997,21 +2022,19 @@
         "killsPlanned": 2,
         "killsLanded": 2,
         "killedIn": [
-          "rehearse",
-          "expand"
+          "review",
+          "rehearse"
         ],
         "restarts": 2,
         "adopted": 0,
         "faultsFired": [
           "model:error",
-          "rehearse:lost_ack",
-          "apply_op:lost_ack",
           "verify_full:hang"
         ],
         "launchesMs": [
-          4980,
-          1240,
-          16378
+          3255,
+          1047,
+          16455
         ]
       },
       {
@@ -2034,10 +2057,10 @@
           "model:error"
         ],
         "launchesMs": [
-          332,
-          4604,
-          874,
-          2198
+          175,
+          2845,
+          765,
+          1572
         ]
       },
       {
@@ -2057,7 +2080,7 @@
           "apply_op:lost_ack"
         ],
         "launchesMs": [
-          3328
+          2582
         ]
       }
     ]
@@ -2068,15 +2091,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 810
+          "ms": 479
         },
         {
           "from": "engine",
-          "ms": 533
+          "ms": 314
         },
         {
           "from": "engine",
-          "ms": 125
+          "ms": 74
         }
       ],
       "faults": [
@@ -2135,19 +2158,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 744
+          "ms": 439
         },
         {
           "from": "engine",
-          "ms": 499
+          "ms": 295
         },
         {
           "from": "spawn",
-          "ms": 2233
+          "ms": 1302
         },
         {
           "from": "spawn",
-          "ms": 4317
+          "ms": 2518
         }
       ],
       "faults": [
@@ -2208,19 +2231,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1187
+          "ms": 701
         },
         {
           "from": "engine",
-          "ms": 2078
+          "ms": 1227
         },
         {
           "from": "engine",
-          "ms": 1871
+          "ms": 1105
         },
         {
           "from": "spawn",
-          "ms": 6460
+          "ms": 3768
         }
       ],
       "faults": [
@@ -2301,7 +2324,7 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 2060
+          "ms": 1217
         }
       ],
       "faults": [
@@ -2341,11 +2364,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 589
+          "ms": 348
         },
         {
           "from": "engine",
-          "ms": 721
+          "ms": 426
         }
       ],
       "faults": [
@@ -2392,11 +2415,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1826
+          "ms": 1078
         },
         {
           "from": "engine",
-          "ms": 335
+          "ms": 198
         }
       ],
       "faults": [
@@ -2453,15 +2476,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1878
+          "ms": 1109
         },
         {
           "from": "engine",
-          "ms": 1628
+          "ms": 961
         },
         {
           "from": "engine",
-          "ms": 1381
+          "ms": 816
         }
       ],
       "faults": [
@@ -2520,15 +2543,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 518
+          "ms": 306
         },
         {
           "from": "engine",
-          "ms": 1878
+          "ms": 1109
         },
         {
           "from": "engine",
-          "ms": 451
+          "ms": 266
         }
       ],
       "faults": [
@@ -2592,19 +2615,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1728
+          "ms": 1020
         },
         {
           "from": "engine",
-          "ms": 1902
+          "ms": 1123
         },
         {
           "from": "engine",
-          "ms": 2017
+          "ms": 1191
         },
         {
           "from": "engine",
-          "ms": 811
+          "ms": 479
         }
       ],
       "faults": [
@@ -2680,11 +2703,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1305
+          "ms": 770
         },
         {
           "from": "engine",
-          "ms": 1086
+          "ms": 641
         }
       ],
       "faults": [
@@ -2736,11 +2759,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 880
+          "ms": 520
         },
         {
           "from": "spawn",
-          "ms": 2398
+          "ms": 1398
         }
       ],
       "faults": [
@@ -2782,19 +2805,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1066
+          "ms": 629
         },
         {
           "from": "spawn",
-          "ms": 6743
+          "ms": 3933
         },
         {
           "from": "engine",
-          "ms": 468
+          "ms": 277
         },
         {
           "from": "engine",
-          "ms": 604
+          "ms": 357
         }
       ],
       "faults": [
@@ -2865,15 +2888,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1073
+          "ms": 634
         },
         {
           "from": "engine",
-          "ms": 1575
+          "ms": 930
         },
         {
           "from": "engine",
-          "ms": 1619
+          "ms": 956
         }
       ],
       "faults": [
@@ -2927,7 +2950,7 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 246
+          "ms": 145
         }
       ],
       "faults": [
@@ -2972,19 +2995,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 656
+          "ms": 387
         },
         {
           "from": "engine",
-          "ms": 212
+          "ms": 125
         },
         {
           "from": "engine",
-          "ms": 1005
+          "ms": 593
         },
         {
           "from": "engine",
-          "ms": 629
+          "ms": 371
         }
       ],
       "faults": [
@@ -3050,15 +3073,15 @@
       "kills": [
         {
           "from": "spawn",
-          "ms": 1341
+          "ms": 782
         },
         {
           "from": "engine",
-          "ms": 1376
+          "ms": 813
         },
         {
           "from": "engine",
-          "ms": 126
+          "ms": 75
         }
       ],
       "faults": [
@@ -3112,7 +3135,7 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1472
+          "ms": 869
         }
       ],
       "faults": [
@@ -3142,7 +3165,7 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 2010
+          "ms": 1187
         }
       ],
       "faults": [
@@ -3177,11 +3200,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1918
+          "ms": 1133
         },
         {
           "from": "spawn",
-          "ms": 4618
+          "ms": 2693
         }
       ],
       "faults": [
@@ -3218,19 +3241,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1943
+          "ms": 1147
         },
         {
           "from": "engine",
-          "ms": 204
+          "ms": 120
         },
         {
           "from": "engine",
-          "ms": 1066
+          "ms": 629
         },
         {
           "from": "engine",
-          "ms": 48
+          "ms": 29
         }
       ],
       "faults": [
@@ -3281,11 +3304,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 498
+          "ms": 294
         },
         {
           "from": "spawn",
-          "ms": 1819
+          "ms": 1061
         }
       ],
       "faults": [
@@ -3332,19 +3355,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1021
+          "ms": 603
         },
         {
           "from": "engine",
-          "ms": 17
+          "ms": 10
         },
         {
           "from": "engine",
-          "ms": 437
+          "ms": 258
         },
         {
           "from": "engine",
-          "ms": 2108
+          "ms": 1245
         }
       ],
       "faults": [
@@ -3425,11 +3448,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 225
+          "ms": 133
         },
         {
           "from": "spawn",
-          "ms": 358
+          "ms": 209
         }
       ],
       "faults": [
@@ -3466,15 +3489,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1800
+          "ms": 1063
         },
         {
           "from": "engine",
-          "ms": 1064
+          "ms": 628
         },
         {
           "from": "engine",
-          "ms": 480
+          "ms": 284
         }
       ],
       "faults": [
@@ -3538,15 +3561,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1261
+          "ms": 745
         },
         {
           "from": "engine",
-          "ms": 409
+          "ms": 242
         },
         {
           "from": "engine",
-          "ms": 1019
+          "ms": 602
         }
       ],
       "faults": [
@@ -3615,15 +3638,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1586
+          "ms": 937
         },
         {
           "from": "engine",
-          "ms": 24
+          "ms": 14
         },
         {
           "from": "engine",
-          "ms": 897
+          "ms": 529
         }
       ],
       "faults": [
@@ -3687,19 +3710,19 @@
       "kills": [
         {
           "from": "spawn",
-          "ms": 2321
+          "ms": 1354
         },
         {
           "from": "spawn",
-          "ms": 852
+          "ms": 497
         },
         {
           "from": "engine",
-          "ms": 975
+          "ms": 576
         },
         {
           "from": "engine",
-          "ms": 1656
+          "ms": 978
         }
       ],
       "faults": [
@@ -3775,7 +3798,7 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1308
+          "ms": 772
         }
       ],
       "faults": [
@@ -3815,19 +3838,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1276
+          "ms": 753
         },
         {
           "from": "engine",
-          "ms": 761
+          "ms": 449
         },
         {
           "from": "engine",
-          "ms": 1967
+          "ms": 1161
         },
         {
           "from": "engine",
-          "ms": 549
+          "ms": 324
         }
       ],
       "faults": [
@@ -3893,15 +3916,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1137
+          "ms": 671
         },
         {
           "from": "engine",
-          "ms": 366
+          "ms": 216
         },
         {
           "from": "spawn",
-          "ms": 4586
+          "ms": 2675
         }
       ],
       "faults": [
@@ -3965,11 +3988,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1128
+          "ms": 666
         },
         {
           "from": "engine",
-          "ms": 2077
+          "ms": 1227
         }
       ],
       "faults": [
@@ -4011,15 +4034,15 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 2064
+          "ms": 1219
         },
         {
           "from": "spawn",
-          "ms": 6254
+          "ms": 3648
         },
         {
           "from": "spawn",
-          "ms": 2271
+          "ms": 1325
         }
       ],
       "faults": [
@@ -4088,19 +4111,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 845
+          "ms": 499
         },
         {
           "from": "engine",
-          "ms": 1767
+          "ms": 1043
         },
         {
           "from": "engine",
-          "ms": 10
+          "ms": 6
         },
         {
           "from": "engine",
-          "ms": 1527
+          "ms": 902
         }
       ],
       "faults": [
@@ -4196,11 +4219,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 824
+          "ms": 487
         },
         {
           "from": "engine",
-          "ms": 1459
+          "ms": 861
         },
         {
           "from": "engine",
@@ -4208,7 +4231,7 @@
         },
         {
           "from": "engine",
-          "ms": 1936
+          "ms": 1143
         }
       ],
       "faults": [
@@ -4274,11 +4297,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1958
+          "ms": 1156
         },
         {
           "from": "engine",
-          "ms": 1380
+          "ms": 815
         }
       ],
       "faults": [
@@ -4335,11 +4358,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 396
+          "ms": 234
         },
         {
           "from": "engine",
-          "ms": 1071
+          "ms": 633
         }
       ],
       "faults": [
@@ -4386,11 +4409,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 363
+          "ms": 215
         },
         {
           "from": "engine",
-          "ms": 1543
+          "ms": 911
         }
       ],
       "faults": [
@@ -4442,11 +4465,11 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1144
+          "ms": 675
         },
         {
           "from": "engine",
-          "ms": 689
+          "ms": 407
         }
       ],
       "faults": [
@@ -4488,15 +4511,15 @@
       "kills": [
         {
           "from": "spawn",
-          "ms": 282
+          "ms": 165
         },
         {
           "from": "engine",
-          "ms": 695
+          "ms": 410
         },
         {
           "from": "engine",
-          "ms": 227
+          "ms": 134
         }
       ],
       "faults": [
@@ -4560,19 +4583,19 @@
       "kills": [
         {
           "from": "engine",
-          "ms": 1647
+          "ms": 973
         },
         {
           "from": "engine",
-          "ms": 491
+          "ms": 290
         },
         {
           "from": "engine",
-          "ms": 1672
+          "ms": 987
         },
         {
           "from": "engine",
-          "ms": 1481
+          "ms": 874
         }
       ],
       "faults": [

@@ -7,12 +7,12 @@ Branch `claude/affectionate-franklin-00y49q`, folder `zyrelyx/`. Deadline: befor
 | What | How it was tested | Result |
 | --- | --- | --- |
 | Engine, tools, agents, adapters, server file | `npm test` (Postgres in PGlite, provider replies stubbed) | 83 of 83 |
-| Recovery from kills and faults | `npm run chaos`, 40 seeds, 80 SIGKILLs landed | 40 of 40 matched an uninterrupted run. With the ledger lookup off, 23 of 40. Raw output in `docs/results/chaos.md` |
-| Same evaluation, first attempt | Before a fix to tool time limits | 39 of 40, log in `docs/results/chaos-first-attempt.txt` |
+| Recovery from kills and faults | `npm run chaos`, 40 seeds, 91 SIGKILLs landed | 40 of 40 matched an uninterrupted run. With the ledger lookup off, 23 of 40. Raw output in `docs/results/chaos.md` |
+| Same evaluation, two earlier attempts | Each before a fix | 39 of 40 both times. Logs in `docs/results/chaos-first-attempt.txt` and `chaos-second-attempt.md` |
 | Postgres 16.16 server, 4 writers, a held lock, one server crash | `test/postgres.integration.mjs`, run by hand | Finished, no app write failed because of the migration. `docs/results/postgres.json` |
 | The page in Chromium: run, plug, reload, resume, corrupt, refuse, approve, undo | `node test/e2e.mjs` | Passed |
 | Browser timings | `node scripts/measure.mjs 3` | `docs/results/browser.json` |
-| Review | Seven reviewer agents that did not build it, in two rounds | 39 findings, some reported twice. All were addressed in code or in the text. Most engine fixes have a regression test in `test/review.test.mjs` |
+| Review | Seven reviewer agents that did not build it, in two rounds | 39 findings, some reported twice, and a third check of the last two engine fixes. All were addressed in code or in the text. Most engine fixes have a regression test in `test/review.test.mjs` |
 | Live model path | `test/live-path.test.mjs`, with only the provider's HTTP reply stubbed | Passed. This checks the wiring, not a model's judgement |
 
 ## Not tested
