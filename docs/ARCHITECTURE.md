@@ -54,7 +54,7 @@ Both providers in `site/src/model/` implement `decide(...)`, which returns eithe
 
 On Cloudflare, `worker/entry.js` adds a Durable Object that counts model calls per minute, per visitor and for everyone, so the limits hold across Worker instances. A visitor's address is kept only as a hash that changes daily. If a limit is reached or the counter does not answer, no model is called and the rules decide. A local server counts in memory instead.
 
-The live demo uses gpt-oss-120b, held to the turn contract by a JSON Schema. We chose it after single trial runs of the full task on Mistral Small 3.1, Gemma 4 26B, GLM 4.7 Flash and gpt-oss-20b. Those trials showed two common slips: writing the tool's name as the action, and sending the bare result without the turn around it. Each has only one meaning, so `live.js` now reads them, and the kernel still checks the tool name and the result.
+The live demo uses gpt-oss-120b, held to the turn contract by a JSON Schema. We chose it after trial runs on Workers AI: one each with Mistral Small 3.1 and Gemma 4 26B, two with gpt-oss-20b, and one with GLM 4.7 Flash that we stopped early because its answers ran out of tokens or time. Those trials showed two common slips: writing the tool's name as the action, and sending the bare result without the turn around it. Each has only one meaning, so `live.js` now reads them, and the kernel still checks the tool name and the result.
 
 `agent.js` checks every turn. After a contract violation it asks once more with the errors attached, then falls back to the rules. Model calls time out after 20 seconds and are retried twice. A fallback is recorded in the trace.
 

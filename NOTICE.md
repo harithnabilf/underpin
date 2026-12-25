@@ -34,7 +34,7 @@ PostgreSQL is Portions Copyright (c) 1996-2026, The PostgreSQL Global Developmen
 
 ## Optional hosted models
 
-The live demo uses OpenAI's open-weight model [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) (Apache License 2.0), hosted by Cloudflare Workers AI. The other providers are optional and were only tested with stubbed replies. The default model for each is set in `worker/index.js`, and `MODEL` overrides it.
+The live demo uses OpenAI's open-weight model [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) (Apache License 2.0), hosted by Cloudflare Workers AI. The other providers are optional and were only tested with stubbed replies, and the Groq model name was not checked against its API. The default model for each is set in `worker/index.js`, and `MODEL` overrides it.
 
 | Provider | Default model |
 | --- | --- |
