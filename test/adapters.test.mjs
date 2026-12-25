@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openNodeDb } from '../site/src/db/node.js';
@@ -47,6 +47,23 @@ test('a new process handle on the same directory sees committed rows', async () 
     const second = openNodeDb({ dir });
     await second.open();
     assert.equal((await second.query('select count(*)::int as n from t')).rows[0].n, 2);
+    await second.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a kill in the instant Postgres creates its lock file does not lock the data away', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'underpin-'));
+  try {
+    const first = openNodeDb({ dir });
+    await first.open();
+    await first.exec('create table t(id int); insert into t values (1), (2), (3)');
+    await first.close();
+    writeFileSync(join(dir, 'postmaster.pid'), '');
+    const second = openNodeDb({ dir });
+    await second.open();
+    assert.equal((await second.query('select count(*)::int as n from t')).rows[0].n, 3);
     await second.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });

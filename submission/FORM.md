@@ -52,7 +52,7 @@ With the ledger lookup switched off, the same seeds gave 23 of 40. The other 17 
 
 My first attempt at this evaluation passed 39 of 40. A tool hang during the rehearsal waited out a 60-second limit twice. Time limits now depend on the size of the table, and that first log is in the repository too.
 
-I also ran the engine against a Postgres 16 server, with 20,000 rows, four sessions writing and a fifth holding a lock, and crashed the server in the middle of the backfill. In the recorded run, the engine reopened the connection and finished. 16,201 app writes succeeded, 10 failed while the server was down, and none failed because of the migration. The slowest write waited 2.0 seconds behind a schema change that was itself waiting for the lock.
+I also ran the engine against a Postgres 16 server, with 20,000 rows, four sessions writing and a fifth holding a lock, and crashed the server in the middle of the backfill. In the recorded run, the engine reopened the connection and finished. 16,201 app writes succeeded, 10 failed while the server was down, and none failed because of the migration. All 0 rows checked still held the last value their app was told was saved. The slowest write waited 2.0 seconds behind a schema change that was itself waiting for the lock.
 
 The scripts, `scripts/chaos.mjs` and `test/postgres.integration.mjs`, are in the repository, and their raw output is in `docs/results/`.
 
@@ -63,6 +63,8 @@ The hardest case was a write that commits but whose reply is lost. A plain retry
 The sync trigger also caused trouble. It copies changes between the old and new columns, so the backfill's own updates would have rewritten the original text. The backfill now switches it off inside its own transaction.
 
 Review agents that had not built the code found several real bugs. In one, a kill at the wrong moment let an old approval cover a later request to drop the column. The engine tests now include that case and most of the others.
+
+One bug got past the reviews and the kill evaluation, which runs without app traffic. In a draft of the demo video, one row turned red before anything had been corrupted. The new columns appeared a moment before the trigger that keeps them in step, so a write from the new app in that gap was overwritten by the backfill. The columns and the trigger now arrive in one transaction, and a test writes at exactly that moment.
 
 ### Limits
 

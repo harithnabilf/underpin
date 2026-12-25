@@ -162,6 +162,7 @@ In those tools a person supplies the conversion. Underpin concentrates on the st
 - The contract step holds `ACCESS EXCLUSIVE` while it re-verifies and archives. Its duration grows with table size.
 - The rule-based provider is not a language model. Its results say nothing about how well a live model would plan.
 - The sample data is synthetic, and we chose where its rare formats appear.
+- The kill evaluation runs without app traffic, so that final tables can be compared exactly. Writes during a migration are covered by `test/review.test.mjs`, `test/traffic.test.mjs` and the Postgres integration test instead.
 - The check for old writers sees any statement that writes the old column, even with an unchanged value. It cannot see an app that only reads it.
 - A value that matches a known pattern can still have the wrong meaning. A price with no currency gets the plan's default currency.
 - The archive keeps old values so the drop can be undone. It uses space until someone removes it.
