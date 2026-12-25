@@ -1,4 +1,4 @@
-/** One test for each defect the independent review reproduced. */
+/** Regression tests for defects that the independent reviews reproduced. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openNodeDb } from '../site/src/db/node.js';

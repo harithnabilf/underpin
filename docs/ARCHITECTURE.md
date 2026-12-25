@@ -137,12 +137,14 @@ Backfill time depends mostly on row count and batch size. Smaller batches hold r
 
 With a live model, agent turns add network time before the first write and at verification. The backfill loop makes no model calls.
 
+Measured with `node scripts/measure.mjs 3`: three runs of 20,000 rows in batches of 500, both apps writing, on a 4-core Xeon at 2.3 GHz, headless Chromium. The times include waiting: batches, both apps and the page's own reads share one connection.
+
 | Measurement | Result |
 | --- | --- |
-| One backfill batch, median and worst | {{TODO: from docs/results, with row count and machine}} |
-| Contract transaction | {{TODO: from docs/results, with row count and machine}} |
-| Reopen and reconcile after a kill | {{TODO: from docs/results}} |
-| Longest gap seen by the simulated apps | {{TODO: from docs/results}} |
+| One backfill batch, median and worst | Median 235 to 248 ms, worst 465 ms |
+| Contract transaction | 296 to 436 ms for the whole tool call, lock included |
+| From "Restore power" to three more batches committed | 3.3 to 3.7 s |
+| Longest gap between successful app requests, with a kill and about 1 s of downtime | 2.5 to 2.6 s |
 
 ## Compared with existing tools
 

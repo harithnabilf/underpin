@@ -48,7 +48,7 @@ npm test
 npm run chaos
 ```
 
-`npm test` runs the test files in `test/` against real Postgres in PGlite. To run the same engine against a server with several connections, a held lock and an optional crash, see the top of `test/postgres.integration.mjs`.
+`npm test` runs the `*.test.mjs` files in `test/` against Postgres in PGlite. `node test/e2e.mjs` drives the page in Chromium and needs Playwright. To run the same engine against a server with several connections, a held lock and an optional crash, see the top of `test/postgres.integration.mjs`.
 
 `npm run chaos` repeats the migration while injecting faults and killing the database, then checks the final data. It writes its output to `docs/results/`.
 
@@ -56,12 +56,12 @@ Last recorded runs:
 
 | Check | Result |
 | --- | --- |
-| Tests | {{TODO: passed and total, from npm test}} |
+| Tests | 83 of 83 |
 | Chaos runs that ended with correct data | 40 of 40 matched an uninterrupted run ([chaos.md](docs/results/chaos.md)) |
 | Kills in those runs | 80 SIGKILLs, 28 finished steps adopted from the ledger instead of repeated |
 | The same runs with the ledger lookup switched off | 23 of 40 matched. The other 17 stopped with an error |
 | First attempt at this evaluation, before a fix | 39 of 40. A hung rehearsal waited too long ([log](docs/results/chaos-first-attempt.txt)) |
-| Full run, 20,000 rows, in the browser | {{TODO: time and machine, from docs/results}} |
+| Full run, 20,000 rows, in the browser | 33 to 34 s over 3 runs, including one kill with about 1 s of downtime and a 5 s wait for the old app to go quiet (4-core Xeon at 2.3 GHz, headless Chromium, [browser.json](docs/results/browser.json)) |
 | Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after the run resumed itself once. 16,201 app writes succeeded, 0 failed because of the migration, 10 failed while the server was down, and the slowest took 2.0 s ([postgres.json](docs/results/postgres.json)) |
 | Runs with a live model | Not run. No key was available when this was recorded |
 

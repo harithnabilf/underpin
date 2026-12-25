@@ -1,0 +1,81 @@
+{
+  "command": "node scripts/measure.mjs 3",
+  "date": "2026-12-25T08:14:55.248Z",
+  "rows": 20000,
+  "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, linux, headless Chromium",
+  "provider": "rules (no LLM)",
+  "runs": [
+    {
+      "totalMs": 34394,
+      "batchMedianMs": 235,
+      "batchWorstMs": 421,
+      "batchesTimed": 40,
+      "contractMs": 436,
+      "reopenMs": 2004,
+      "restoreToThreeMoreBatchesMs": 3444,
+      "apps": {
+        "old": {
+          "ok": 88,
+          "failed": 0
+        },
+        "new": {
+          "ok": 64,
+          "failed": 0
+        },
+        "whileDbDown": 17,
+        "maxGapMs": 2512,
+        "lastError": null
+      },
+      "ledgerRows": 47,
+      "ledgerDistinct": 47
+    },
+    {
+      "totalMs": 33771,
+      "batchMedianMs": 243,
+      "batchWorstMs": 425,
+      "batchesTimed": 40,
+      "contractMs": 381,
+      "reopenMs": 2009,
+      "restoreToThreeMoreBatchesMs": 3659,
+      "apps": {
+        "old": {
+          "ok": 86,
+          "failed": 0
+        },
+        "new": {
+          "ok": 66,
+          "failed": 0
+        },
+        "whileDbDown": 17,
+        "maxGapMs": 2630,
+        "lastError": null
+      },
+      "ledgerRows": 47,
+      "ledgerDistinct": 47
+    },
+    {
+      "totalMs": 33492,
+      "batchMedianMs": 248,
+      "batchWorstMs": 465,
+      "batchesTimed": 40,
+      "contractMs": 296,
+      "reopenMs": 1906,
+      "restoreToThreeMoreBatchesMs": 3329,
+      "apps": {
+        "old": {
+          "ok": 89,
+          "failed": 0
+        },
+        "new": {
+          "ok": 66,
+          "failed": 0
+        },
+        "whileDbDown": 16,
+        "maxGapMs": 2540,
+        "lastError": null
+      },
+      "ledgerRows": 47,
+      "ledgerDistinct": 47
+    }
+  ]
+}
