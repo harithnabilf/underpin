@@ -150,8 +150,8 @@ export function createRuntime({ db, trace, faults, tools, roles, sleep = realSle
         const last = attempt >= p.attempts;
         if (!isRetryable(err) || last) {
           // An earlier attempt that timed out may have committed since, which makes this one
-          // collide with it ("column already exists"). The ledger, not the error, is the truth.
-          if (tool.effect && kind !== 'UP001') {
+          // collide with it ("column already exists", "approval already used"). The ledger, not the error, is the truth.
+          if (tool.effect) {
             const prior = await adopt(tool, args, context, timeoutMs).catch((e) => { if (e?.code === 'DB_GONE') throw e; return null; });
             if (prior) { healthy(toolName); return prior.value; }
           }

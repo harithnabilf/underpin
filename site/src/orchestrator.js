@@ -49,6 +49,7 @@ export function createRun({
   const ctx = { db, runId, epoch: 0, schema: 'public', table: 'products', plan: null };
   let stopping = false;
   let running = null;
+  let undoing = false;
 
   const snapshot = () => ({ ...state, batches: { ...state.batches }, gate: state.gate && { ...state.gate } });
   const set = (patch) => {
@@ -301,6 +302,8 @@ export function createRun({
   }
 
   async function voidApproval(hash, reason) {
+    // An answer still queued in memory was for the approval that is now void.
+    answers.delete('contract');
     await db.query(
       `update underpin.approvals set voided_at = clock_timestamp(), void_reason = $3
         where run_id = $1 and gate = 'contract' and hash = $2 and used_at is null`, [runId, hash, reason]);
@@ -334,8 +337,14 @@ export function createRun({
   async function contractPhases() {
     for (;;) {
       checkpoint();
+      // A contract that outlived its timeout may have committed in the meantime.
+      if ((await ledgerKeys()).has('contract:drop')) {
+        if (await lostOwnership()) throw new Error('FENCED: another process finished this run');
+        return;
+      }
       const card = await buildCard();
       const approval = await storedApproval();
+      if (approval) answers.delete('contract');
       if (approval && (approval.expired || approval.hash !== card.hash)) {
         await voidApproval(approval.hash, approval.expired ? 'The approval expired' : 'The table or the plan changed after approval');
         continue;
@@ -466,17 +475,51 @@ export function createRun({
           trace.emit('run.failed', { error: message });
           return snapshot();
         }
-        set({ status: 'dead', gate: null });
-        trace.emit('db.dead', {});
-        const since = Date.now();
-        while (!db.isOpen && !stopping) await sleep(100);
-        if (!stopping) trace.emit('db.open', { ms: Date.now() - since });
+        await waitForDb();
         restart = true;
       }
     }
   }
 
+  const waitForDb = async () => {
+    set({ status: 'dead', gate: null });
+    trace.emit('db.dead', {});
+    const since = Date.now();
+    while (!db.isOpen && !stopping) await sleep(100);
+    if (!stopping) trace.emit('db.open', { ms: Date.now() - since });
+  };
+
+  /** Same recovery as a run: a kill in the middle is waited for, and the ledger decides whether the undo already happened. */
+  async function undoLoop() {
+    stopping = false;
+    const before = state.status;
+    let type = null;
+    for (;;) {
+      try {
+        const done = await ledgerKeys();
+        if (!done.has('expand:add_columns')) throw new Error('Nothing has been changed yet, so there is nothing to undo');
+        // A second undo, after the old column is back, also takes the new columns away.
+        type ??= done.has('contract:drop') && !done.has('undo:contract') ? 'undo_contract' : 'rollback_expand';
+        await claim(true);
+        ctx.plan ??= (await recall('plan:final')) ?? null;
+        const result = await operate({ type });
+        await db.query("update underpin.runs set status = 'undone', updated_at = clock_timestamp() where run_id = $1 and epoch = $2", [runId, ctx.epoch]);
+        set({ status: 'idle', undone: type });
+        return result;
+      } catch (err) {
+        if (!isGone(err)) {
+          set({ status: before, error: err.message });
+          throw err;
+        }
+        await waitForDb();
+        if (stopping) throw err;
+      }
+    }
+  }
+
+  /** One activity at a time: a start during a stop or an undo waits for it to finish. */
   function start() {
+    if (running && (stopping || undoing)) return running.catch(() => {}).then(start);
     running ??= loop().finally(() => { running = null; });
     return running;
   }
@@ -508,16 +551,11 @@ export function createRun({
     },
     /** Puts the old column back from the archive after a contract, or removes the new columns before one. */
     async undo() {
+      if (undoing) return running;
       await this.stop();
-      await claim(true);
-      const done = await ledgerKeys();
-      ctx.plan ??= (await recall('plan:final')) ?? null;
-      if (!done.has('expand:add_columns')) throw new Error('Nothing has been changed yet, so there is nothing to undo');
-      // A second undo, after the old column is back, also takes the new columns away.
-      const type = done.has('contract:drop') && !done.has('undo:contract') ? 'undo_contract' : 'rollback_expand';
-      const result = await operate({ type });
-      set({ status: 'idle', undone: type });
-      return result;
+      undoing = true;
+      running = undoLoop().finally(() => { running = null; undoing = false; });
+      return running;
     },
   };
 }

@@ -1,20 +1,28 @@
 {
-  "date": "2026-12-25T07:47:56.810Z",
+  "date": "2026-12-25T07:57:08.417Z",
   "server": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
   "rows": 20000,
   "status": "done",
-  "seconds": 7.524,
+  "seconds": 7.609,
   "connections": "engine pool plus 4 writers plus 1 blocker",
+  "serverCrashes": 1,
+  "timesTheRunSawTheDatabaseGone": 1,
+  "epochs": 2,
   "lockTimeoutsWhileBlocked": 1,
-  "blockerHeldMs": 3503,
+  "blockerHeldMs": 3500,
   "writes": {
-    "oldOk": 7465,
-    "newOk": 642,
+    "oldOk": 13051,
+    "newOk": 2359,
     "failed": 0,
-    "maxMs": 2001,
-    "errors": {}
+    "failedWhileServerDown": 11,
+    "maxMs": 2002,
+    "errors": {
+      "Connection terminated unexpectedly": 3,
+      "ECONNREFUSED": 4,
+      "57P03": 4
+    }
   },
-  "lastOperationMs": 162,
+  "lastOperationMs": 121,
   "ledgerDuplicates": 0,
   "finalColumns": [
     "id",

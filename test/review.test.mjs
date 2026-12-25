@@ -127,3 +127,57 @@ test('a planner that never improves is replaced by the rules after four rounds',
   assert.ok(trace.events.some((e) => e.type === 'model.fallback' && e.agent === 'planner'));
   await db.close();
 });
+
+/** Loses the reply of the first transaction that matches, after it has committed, and kills the database with it. */
+function dropReply(db, pattern) {
+  let armed = true;
+  const tx = db.tx;
+  db.tx = async (statements) => {
+    const out = await tx(statements);
+    if (armed && statements.some((s) => pattern.test(s.sql))) {
+      armed = false;
+      throw Object.assign(new Error('gone'), { code: 'DB_GONE' });
+    }
+    return out;
+  };
+}
+
+test('a kill while saving an approval cannot let it approve a later card', async () => {
+  const { db, trace, make } = await setup({ options: { autoAnswers: { ambiguous: 'thousands' } } });
+  const run = make();
+  const going = run.start();
+  await until(() => run.snapshot().gate?.name === 'contract');
+  dropReply(db, /insert into underpin\.approvals/);
+  await db.tx([{ sql: "select set_config('underpin.quiet', 'on', true)" }, { sql: 'update public.products set price_minor = 1 where id in (3, 4)' }]);
+  run.approve(run.snapshot().gate.card.hash);
+  await until(() => trace.events.filter((e) => e.type === 'approval.request' && e.gate === 'contract').length === 2);
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(run.snapshot().gate?.name, 'contract', 'the person is asked again');
+  assert.ok(trace.events.some((e) => e.type === 'kernel.refuse' && e.code === 'DRIFT'));
+  run.approve(run.snapshot().gate.card.hash);
+  assert.equal((await going).status, 'done');
+  await db.close();
+});
+
+test('an undo survives a lost reply, and an impossible undo leaves the run as it was', async () => {
+  const { db, trace, make } = await setup();
+  const run = make();
+  await assert.rejects(run.undo(), /relation|Nothing has been changed/);
+  assert.equal(run.snapshot().status, 'idle');
+  await run.start();
+  dropReply(db, /add column price text/);
+  await run.undo();
+  assert.equal(run.snapshot().status, 'idle');
+  assert.ok(trace.events.some((e) => e.type === 'tool.adopted' && /undo/.test(e.key)));
+  await db.close();
+});
+
+test('a start during a stop runs after it', async () => {
+  const { db, make } = await setup({ options: { batchDelayMs: 20 } });
+  const run = make();
+  run.start();
+  await until(() => run.snapshot().batches.done >= 1);
+  run.stop();
+  assert.equal((await run.start()).status, 'done');
+  await db.close();
+});

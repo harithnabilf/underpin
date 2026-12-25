@@ -60,7 +60,7 @@ export function createAdapter({ kind, connect }) {
   };
 
   async function send(op, payload) {
-    if (!link && opening) await opening;
+    if (!link && opening) await opening.catch(() => {});
     if (!link) throw new DbGone();
     const current = link;
     let reject;

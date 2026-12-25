@@ -1,9 +1,11 @@
 /**
  * Runs the engine against a real Postgres server with several connections.
  * Usage: PG_URL=postgres://postgres@localhost:5433/postgres node test/postgres.integration.mjs
+ * Set PG_CRASH_CMD to a shell command that crashes and restarts the server; it runs once in the middle of the backfill.
  * It creates and drops public.products and the underpin schema, so point it at a throwaway database.
  */
 import assert from 'node:assert/strict';
+import { exec } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import pg from 'pg';
 import { openPg } from '../site/src/db/postgres.js';
@@ -32,11 +34,12 @@ const faults = createFaults({ trace });
 const rules = createRules();
 const crew = createRun({
   db, model: rules, fallback: rules, trace, faults, runId: 'pg-1', goal: 'integration test',
-  options: { batchSize: 500, quietMs: 500, autoAnswers: { ambiguous: 'thousands', contract: true } },
+  options: { batchSize: 500, batchDelayMs: 20, quietMs: 500, autoAnswers: { ambiguous: 'thousands', contract: true } },
 });
 
 // A second session holds a lock on the table, as a long report would, when the first DDL arrives.
 const blocker = new pg.Client({ connectionString: url });
+blocker.on('error', () => {});
 await blocker.connect();
 let released = 0;
 let blockedAt = 0;
@@ -49,11 +52,19 @@ trace.subscribe((e) => {
 });
 
 // Four sessions write through the old and new columns for the whole run.
-const apps = { oldOk: 0, newOk: 0, failed: 0, maxMs: 0, errors: {} };
+const apps = { oldOk: 0, newOk: 0, failed: 0, failedWhileServerDown: 0, maxMs: 0, errors: {} };
 let writing = true;
 let oldApp = true;
+let crashed = false;
+crew.subscribe((snap) => {
+  if (process.env.PG_CRASH_CMD && !crashed && snap.batches.done >= 15) {
+    crashed = true;
+    exec(process.env.PG_CRASH_CMD);
+  }
+});
 const pool = new pg.Pool({ connectionString: url, max: 4, options: '-c lock_timeout=10000' });
-const hasNew = async () => (await pool.query("select 1 from information_schema.columns where table_schema='public' and table_name='products' and column_name='price_minor'")).rowCount > 0;
+const hasNew = async () => pool.query("select 1 from information_schema.columns where table_schema='public' and table_name='products' and column_name='price_minor'")
+  .then((r) => r.rowCount > 0, () => false);
 const writer = async (n) => {
   for (let i = 0; writing; i++) {
     const id = 1 + ((i * 7919 + n * 104729) % ROWS);
@@ -66,11 +77,14 @@ const writer = async (n) => {
       apps[useNew ? 'newOk' : 'oldOk']++;
       apps.maxMs = Math.max(apps.maxMs, Date.now() - t);
     } catch (e) {
-      apps.failed++;
+      const down = /^(08|57P0)|ECONN|EPIPE/.test(e.code ?? '') || /connection/i.test(e.message);
+      apps[down ? 'failedWhileServerDown' : 'failed']++;
+      if (down) await new Promise((r) => setTimeout(r, 50));
       apps.errors[e.code ?? e.message] = (apps.errors[e.code ?? e.message] ?? 0) + 1;
     }
   }
 };
+pool.on('error', () => {});
 const writers = [0, 1, 2, 3].map(writer);
 trace.subscribe((e) => { if (e.type === 'run.phase' && e.phase === 'approve') oldApp = false; });
 
@@ -86,6 +100,7 @@ const contractMs = trace.events.filter((e) => e.type === 'tool.ok' && e.tool ===
 const result = {
   date: new Date().toISOString(), server: `PostgreSQL ${version}`, rows: ROWS, status: crew.snapshot().status,
   seconds: (Date.now() - started) / 1000, connections: 'engine pool plus 4 writers plus 1 blocker',
+  serverCrashes: crashed ? 1 : 0, timesTheRunSawTheDatabaseGone: trace.events.filter((e) => e.type === 'db.dead').length, epochs: crew.snapshot().epoch,
   lockTimeoutsWhileBlocked: lockTimeouts.length, blockerHeldMs: released - blockedAt,
   writes: apps, lastOperationMs: contractMs, ledgerDuplicates: dup, finalColumns: cols,
 };
@@ -96,7 +111,7 @@ assert.ok(lockTimeouts.length >= 1, 'the held lock should make at least one DDL 
 assert.equal(dup, 0);
 mkdirSync('docs/results', { recursive: true });
 writeFileSync('docs/results/postgres.json', `${JSON.stringify(result, null, 2)}\n`);
-await blocker.end();
+await blocker.end().catch(() => {});
 await pool.end();
 await db.close();
 process.exit(0);
