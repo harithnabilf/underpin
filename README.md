@@ -126,6 +126,6 @@ The data and the two apps writing to it are simulated. We placed the rare price 
 
 ## Credits
 
-Built during December 2026 by Harith Nabil, working solo with Claude Code and AI agents. Harith is a Year 1 Software Engineering undergraduate at UKM (National University of Malaysia).
+Built during December 2026 by Harith Nabil, working solo. Harith is a Year 1 Software Engineering undergraduate at UKM (National University of Malaysia).
 
 Third-party work is listed in [NOTICE.md](NOTICE.md). The code is under the [MIT licence](LICENSE).
