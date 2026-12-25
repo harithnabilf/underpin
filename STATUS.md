@@ -9,7 +9,7 @@ Branch `claude/affectionate-franklin-00y49q`, folder `zyrelyx/`. Deadline: befor
 ## Not tested
 
 - No live model has been called. This session had no key, so `worker/index.js` was only tested against stubbed provider replies. The default model names in it were written from memory and may need `MODEL` set.
-- No deploy has been made to Cloudflare or GitHub Pages. `wrangler` was not run.
+- No deploy has been made to Cloudflare or GitHub Pages. `wrangler deploy --dry-run` bundled the Worker without errors, and `wrangler dev` served the page, the wasm file and `/api/health` locally.
 - Only Chromium was used. Safari and Firefox have not been tried.
 
 ## Steps left for the laptop session, in order
@@ -36,7 +36,7 @@ cd ../zyrelyx-branch/zyrelyx && npm install && npm test
 npm start
 ```
 
-Open http://localhost:4173, press "Run the crew", and try "Pull the plug" during the backfill.
+Open http://localhost:4173, press "Run the crew", choose "Read as thousands" when it asks about `1,250`, and try "Pull the plug" while the grid fills. At the end, switch "Old app" off before "Approve drop".
 
 ### 3. Run it with a live model
 
@@ -52,20 +52,20 @@ Check that it is picked up. `live` should be `true`:
 curl -s http://localhost:4173/api/health
 ```
 
-In the page, switch the provider chip to the live model, press "Start over" and run it. For a saved trace from the terminal, with the server still running:
+In the page, check that "Use live model" is ticked (it is by default when a key is set) and press "Run the crew", or "Start over" first if an old run is there. For a saved trace from the terminal, with the server still running:
 
 ```bash
 node bin/underpin.mjs run --dir .data/live --rows 20000 --auto --live http://localhost:4173/api/model | tee docs/results/live-run.txt
 ```
 
-If the model breaks its contract, the trace shows `model.fallback` and the rules take that turn. Count those and report them. Then fill in the "Runs with a live model" row in `README.md` and this block:
+If the model breaks its contract, the trace shows `model.fallback` and the rules take that turn. Count those and report them. Then fill in the "Runs with a live model" row in `README.md`, replace the sentence "I have not run the live model yet, so every result below comes from the rules" in `submission/FORM.md`, and fill in this block:
 
 - Provider and model: `[LIVE RESULT: fill in]`
 - Runs finished: `[LIVE RESULT: fill in, for example 3 of 3]`
 - Turns handed to the rules: `[LIVE RESULT: fill in]`
 - Did its plan match the rule-based plan: `[LIVE RESULT: fill in]`
 
-If no live run is done, write "not run" in the README row and leave the form text as it is. It does not claim a live run.
+If no live run is done, leave the README row and the form text as they are. Both say so.
 
 ### 4. Make the public repository
 

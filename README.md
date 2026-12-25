@@ -60,7 +60,7 @@ Last recorded runs:
 | Chaos runs that ended with correct data | {{TODO: passed and total, from docs/results}} |
 | Kills and faults injected in those runs | {{TODO: from docs/results}} |
 | Full run, 20,000 rows, in the browser | {{TODO: time and machine, from docs/results}} |
-| Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after one automatic restart of the run, no duplicate ledger entries. 15,410 app writes succeeded, 0 failed because of the migration, 11 failed while the server was down, and the slowest took 2.0 s ([postgres.json](docs/results/postgres.json)) |
+| Real Postgres 16.16 server, 20,000 rows, 4 sessions writing, server crashed once mid backfill | Finished after the run resumed itself once. 15,410 app writes succeeded, 0 failed because of the migration, 11 failed while the server was down, and the slowest took 2.0 s ([postgres.json](docs/results/postgres.json)) |
 | Runs with a live model | Not run. No key was available when this was recorded |
 
 ## Use a live model
@@ -93,7 +93,7 @@ bin/underpin.mjs      command line
 worker/index.js       optional server for a live model
 scripts/              local server and chaos run
 test/                 automated tests
-docs/                 architecture, build contract and results
+docs/                 architecture and results
 submission/           text and media for the hackathon entry
 ```
 

@@ -4,9 +4,9 @@
   "scenes": [
     {"id": "problem", "action": "open",
      "say": ["Changing a column on a live table can stop halfway, and then nobody is sure which rows moved.",
-             "This is a real Postgres database running in the browser tab, with 20,000 messy prices, and two simulated apps to write to it."],
+             "This is Postgres running in a browser tab: twenty thousand messy prices, and two simulated apps writing to them."],
      "caption": ["Changing a column on a live table can stop halfway, and then nobody is sure which rows moved.",
-                 "A real Postgres in this browser tab: 20,000 synthetic messy prices, and two simulated apps to write to it."]},
+                 "Postgres in a browser tab: 20,000 synthetic messy prices, and two simulated apps writing to them."]},
     {"id": "run", "action": "run",
      "say": ["Underpin is a crew of agents that does the change.",
              "The surveyor samples the column, and the planner picks from a fixed set of conversions.",

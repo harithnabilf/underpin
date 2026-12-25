@@ -42,7 +42,7 @@ The phases are survey, plan, review, ask, rehearse, expand, backfill, verify, co
 
 Roles are defined in `site/src/agents/roles.js`. A model that asks for a tool outside its role is refused before anything runs, and the trace shows `tool.denied`. It is asked once more with the allowed tools, then the rules take over. The runtime checks the role again on every call and refuses with `DENIED`, which is never retried.
 
-The planner sees findings from a survey of the first 2,000 ids. The reviewer runs the plan over the whole table without writing. Rare formats are placed outside the sample, so the first plan is incomplete and the reviewer has something real to find. The two may go back and forth up to four times. If the reviewer approves while rows remain that a known transform could convert, the kernel overrides it.
+The planner sees findings from a survey of the first 2,000 ids. The reviewer runs the plan over the whole table without writing. Rare formats are placed outside the sample, so the first plan is incomplete and the reviewer has something real to find. The two may go back and forth up to four times. If a live model still has no accepted plan, the rules get four more rounds. If the reviewer approves while rows remain that a known transform could convert, the kernel overrides it.
 
 Prices such as `1,250` go to a person, because the text alone cannot say whether that is one thousand two hundred and fifty or one and a quarter. Rows that no transform fits, such as `call us`, are quarantined: their new columns stay null. The approval card gives their count and the first few examples, and the SQL console has a query that lists them.
 

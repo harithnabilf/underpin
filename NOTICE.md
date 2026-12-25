@@ -11,7 +11,7 @@ Underpin's own code is MIT licensed (see `LICENSE`). It uses the following work 
 | [Archivo](https://github.com/Omnibus-Type/Archivo), packaged by Fontsource | `site/fonts/` | SIL Open Font License 1.1. Copyright 2020 The Archivo Project Authors. |
 | [Martian Mono](https://github.com/evilmartians/mono), packaged by Fontsource | `site/fonts/` | SIL Open Font License 1.1. Copyright 2020 The Martian Mono Project Authors. |
 
-The full font licence is at <https://openfontlicense.org>, and in the `LICENSE` file of each `@fontsource-variable` package after `npm ci`.
+The font licence texts are in `site/fonts/`.
 
 PostgreSQL is Portions Copyright (c) 1996-2026, The PostgreSQL Global Development Group, and Portions Copyright (c) 1994, The Regents of the University of California. Its licence is at <https://www.postgresql.org/about/licence/>.
 
@@ -28,11 +28,22 @@ PostgreSQL is Portions Copyright (c) 1996-2026, The PostgreSQL Global Developmen
 | [Playwright](https://github.com/microsoft/playwright) | Driving a browser to record the demo and take screenshots | Apache License 2.0 |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Text-to-speech model. The narration in the video is synthetic. | Apache License 2.0 |
 | [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | Running that model | MIT |
+| ONNX Runtime, phonemizer, eSpeak NG (through espeakng-loader), soundfile | Python packages the speech step depends on | MIT, GPL-3.0, GPL-3.0, BSD-3-Clause |
+| [Inter](https://github.com/rsms/inter) | Typeface of the video captions | SIL Open Font License 1.1 |
 | [FFmpeg](https://ffmpeg.org/) | Encoding the video | LGPL 2.1 or later, or GPL 2 or later, depending on the build |
 
-## Optional hosted services
+## Optional hosted models
 
-A live language model is optional and off unless a key or binding is configured. `worker/index.js` can call Groq, Google Gemini, Mistral or Cloudflare Workers AI. Each service, and the model chosen on it, has its own terms.
+No live model was called while making this entry. The default model for each provider is set in `worker/index.js`, and `MODEL` overrides it.
+
+| Provider | Default model |
+| --- | --- |
+| Groq | `openai/gpt-oss-120b` |
+| Google Gemini | `gemini-flash-latest` |
+| Mistral | `mistral-small-latest` |
+| Cloudflare Workers AI | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
+
+Each service, and the model chosen on it, has its own terms.
 
 ## Data
 
