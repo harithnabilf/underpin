@@ -1,6 +1,6 @@
 # Video script
 
-The narration, captions and page actions live in one file: `scripts/video/scenes.json`. `scripts/video/record.mjs` drives the real site in Chromium and records it, so nothing in the picture is mocked. Waits are not cut or sped up. The recording opens the site with `?delay=450`, which spaces the backfill batches further apart than the default 120 ms so a viewer can follow them.
+The narration, captions and page actions live in one file: `scripts/video/scenes.json`. `scripts/video/record.mjs` drives the real site in Chromium and records it, so nothing in the picture is mocked. Waits are not cut or sped up. The recording opens the site with `?delay=200`, which spaces the backfill batches further apart than the default 120 ms so a viewer can follow them.
 
 | Scene | What happens on screen | What it shows |
 |---|---|---|

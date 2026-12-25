@@ -44,7 +44,8 @@ export function createLive({ endpoint = 'api/model', fetch: fetchFn = globalThis
       // Called without a receiver: window.fetch rejects any other `this`.
       const post = fetchFn;
       const res = await post(url, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, messages }), signal,
+        // Browsers set Origin themselves and ignore this one; the command line has to send it.
+        method: 'POST', headers: { 'content-type': 'application/json', ...(/^https?:/.test(url) && { origin: new URL(url).origin }) }, body: JSON.stringify({ role, messages }), signal,
       });
       let body = null;
       try { body = await res.json(); } catch { /* handled below */ }

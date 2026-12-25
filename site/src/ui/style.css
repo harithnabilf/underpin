@@ -48,8 +48,9 @@ input[type=checkbox]{accent-color:var(--done);width:16px;height:16px;margin:0}
 .gate h2{font-size:17px;font-weight:700;margin-bottom:4px;text-wrap:balance}
 .gate-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .gate-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:10px}
-.gate pre{font:400 12px/1.55 var(--mono);font-stretch:80%;margin:0;background:var(--ground);border:1px solid var(--rule);padding:10px;overflow:auto;max-height:200px;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.gate pre{font:400 12px/1.55 var(--mono);font-stretch:80%;margin:0;background:var(--ground);border:1px solid var(--rule);padding:10px;overflow:auto;max-height:188px;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
 .gate-left{display:flex;flex-direction:column;min-width:0}
+.gate-row .warn{flex:1 1 200px;font-size:13px;line-height:1.3}
 .facts{align-content:start;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0}
 .facts dt{color:var(--soft)}
 .facts dd{margin:0;overflow-wrap:anywhere}

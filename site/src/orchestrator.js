@@ -1,7 +1,7 @@
 import { bootstrapSql } from './db/schema.js';
 import { compileOp, driftSql, schemaFingerprint } from './tools/compile.js';
-import { TRANSFORMS } from './tools/transforms.js';
-import { TOOLS } from './tools/registry.js';
+import { CURRENCIES, TRANSFORMS } from './tools/transforms.js';
+import { TOOLS, batchRanges } from './tools/registry.js';
 import { ROLES } from './agents/roles.js';
 import { runAgent } from './agents/agent.js';
 import { createRuntime } from './core/runtime.js';
@@ -101,8 +101,8 @@ export function createRun({
     await db.query('update underpin.runs set status = $2, updated_at = clock_timestamp() where run_id = $1 and epoch = $3', [runId, name, ctx.epoch]);
   }
 
-  const agent = (role, scope, task, context) => runAgent({
-    role, task, context, model, fallback, runtime, ctx, trace, maxTurns: 10,
+  const agent = (role, scope, task, context, { accept, by = model } = {}) => runAgent({
+    role, task, context, model: by, fallback, runtime, ctx, trace, accept, maxTurns: 10,
     memo: (key, fn) => memo(`agent:${role}:${scope}:${key}`, fn),
   });
   const operate = (op) => runtime.call('operator', 'apply_op', { op }, ctx);
@@ -110,12 +110,19 @@ export function createRun({
   async function surveyPhase() {
     await phase('survey');
     const survey = await memo('survey', async () => {
-      const result = await agent('surveyor', '0', 'Find the price column and describe the shapes it holds.', { goal, table: 'products', column: 'price', sampleLimit: opts.sampleLimit });
-      // The compiled operations are written for products(id, price); anything else is out of scope and must stop here.
-      if (result.column !== 'price' || result.key !== 'id') {
-        throw new Error(`The surveyor chose ${result.column} keyed by ${result.key}, but this kernel only migrates products.price keyed by id`);
+      const { dependents } = await runtime.call('reviewer', 'check_dependents', {}, ctx);
+      if (dependents.length) {
+        throw new Error(`The drop would lose or trip over ${dependents.map((d) => `${d.kind} ${d.name}`).join(', ')}. This kernel does not carry those over, so move them first`);
       }
-      const profile = await runtime.call('surveyor', 'profile_column', { column: result.column, limit: opts.sampleLimit }, ctx);
+      const profile = await runtime.call('surveyor', 'profile_column', { column: 'price', limit: opts.sampleLimit }, ctx);
+      const decimals = profile.shapes.some((s) => /^[9,.]*[.,]99$/.test(s.shape));
+      // The compiled operations are written for products(id, price); anything else is out of scope.
+      const accept = (r) => {
+        if (r.column !== 'price' || r.key !== 'id') return `column must be price and key must be id, not ${r.column} and ${r.key}`;
+        if (decimals && CURRENCIES[r.defaultCurrency] === 0) return `bare prices have decimals, and ${r.defaultCurrency} has none`;
+        return null;
+      };
+      const result = await agent('surveyor', '0', 'Find the price column and describe the shapes it holds.', { goal, table: 'products', column: 'price', sampleLimit: opts.sampleLimit }, { accept });
       return { ...result, sampled: profile.sampled, shapes: profile.shapes };
     });
     set({ survey });
@@ -132,22 +139,32 @@ export function createRun({
     let previousPlan = null;
     let findings = [];
     const rounds = [];
-    for (let round = 1; round <= MAX_ROUNDS; round += 1) {
+    const lastRound = model.live && fallback ? MAX_ROUNDS * 2 : MAX_ROUNDS;
+    for (let round = 1; round <= lastRound; round += 1) {
+      const by = round > MAX_ROUNDS ? fallback : model;
+      if (round === MAX_ROUNDS + 1) {
+        trace.emit('model.fallback', { agent: 'planner', from: model.name, to: fallback.name, reason: `no plan passed review in ${MAX_ROUNDS} rounds` });
+        previousPlan = null;
+        findings = [];
+      }
       await phase('plan');
       const plan = await memo(`plan:${round}`, async () => {
         const proposed = await agent('planner', round, 'Choose the transforms for this column.', {
           goal, round, shapes: survey.shapes, concerns: survey.concerns, defaultCurrency: survey.defaultCurrency,
           batchSize: opts.batchSize, findings, previousPlan,
-        });
+        }, { by });
+        if (proposed.defaultCurrency !== survey.defaultCurrency) {
+          trace.emit('kernel.refuse', { code: 'CURRENCY', detail: `The planner wanted bare prices in ${proposed.defaultCurrency}, but the survey says ${survey.defaultCurrency}, so that stays` });
+        }
         // Policy, whatever the model said: ambiguous readings always go to a person, and code_prefix is always present.
-        const all = [...new Set([...proposed.transforms, 'code_prefix'])];
+        const all = [...new Set([...proposed.transforms, ...proposed.askHuman, 'code_prefix'])];
         const unsure = (id) => TRANSFORMS[id].ambiguous;
-        return { ...proposed, transforms: all.filter((id) => !unsure(id)), askHuman: [...new Set([...proposed.askHuman, ...all.filter(unsure)])] };
+        return { ...proposed, defaultCurrency: survey.defaultCurrency, transforms: all.filter((id) => !unsure(id)), askHuman: all.filter(unsure) };
       });
       set({ plan });
       await phase('review');
       const review = await memo(`review:${round}`, async () => {
-        const said = await agent('reviewer', round, 'Try to break this plan with a dry run over every row.', { goal, round, plan });
+        const said = await agent('reviewer', round, 'Try to break this plan with a dry run over every row.', { goal, round, plan }, { by });
         const dry = await runtime.call('reviewer', 'dry_run_plan', { transforms: plan.transforms, defaultCurrency: plan.defaultCurrency }, ctx);
         const missed = uncovered(dry, plan);
         if (said.verdict === 'approve' && missed.length) {
@@ -209,18 +226,10 @@ export function createRun({
 
   async function backfillPhase(done) {
     await phase('backfill');
-    // Rows inserted after this point are filled by the trigger, so the range is fixed once.
-    const span = await memo('backfill:range', async () => {
-      const { rows } = await db.query('select min(id) as lo, max(id) as hi from public.products');
-      return { lo: Number(rows[0].lo ?? 0), hi: Number(rows[0].hi ?? -1), size: ctx.plan.batchSize };
-    });
-    const total = Math.max(0, Math.ceil((span.hi - span.lo + 1) / span.size));
-    const batch = (i) => ({ from: span.lo + i * span.size, to: Math.min(span.lo + (i + 1) * span.size - 1, span.hi) });
-    const pending = [];
-    for (let i = 0; i < total; i += 1) {
-      const b = batch(i);
-      if (!done.has(`backfill:${b.from}-${b.to}`)) pending.push(b);
-    }
+    // Rows inserted after this point are filled by the trigger, so the batches are fixed once.
+    const ranges = await memo('backfill:ranges', () => batchRanges(db, 'public.products', ctx.plan.batchSize));
+    const total = ranges.length;
+    const pending = ranges.filter((b) => !done.has(`backfill:${b.from}-${b.to}`));
     set({ batches: { done: total - pending.length, total } });
     for (const b of pending) {
       checkpoint();
@@ -267,6 +276,8 @@ export function createRun({
     const fingerprint = await schemaFingerprint(db, ctx);
     const { rows: [c] } = await db.query(
       `select count(*)::int as rows, count(*) filter (where price_minor is null)::int as quarantined from public.products`);
+    const currencies = await db.query('select price_currency as currency, count(*)::int as rows from public.products where price_minor is not null group by 1 order by 2 desc');
+    const { rows: [bare] } = await db.query(`select count(*)::int as rows from public.products where price_minor is not null and price !~* '[a-z]'`);
     const examples = await db.query('select id, price from public.products where price_minor is null order by id limit 8');
     const { dependents } = await runtime.call('reviewer', 'check_dependents', {}, ctx);
     const oldWriters = await runtime.call('operator', 'old_writers', { quietMs: opts.quietMs }, ctx);
@@ -275,6 +286,7 @@ export function createRun({
     return {
       sql, lock: compiled.lock, lockNote: compiled.lockNote, rows: Number(c.rows), quarantined,
       quarantineExamples: examples.rows.map((r) => ({ id: Number(r.id), price: r.price })),
+      plan: ctx.plan, currencies: currencies.rows, bareRows: Number(bare.rows),
       dependents, oldWriters, reversible: compiled.reversible, rehearsal: state.rehearsal, hash, fingerprint,
       note: `Drops the old column after a final check of every row. ${quarantined} rows stay without a parsed price; their text is kept in the archive.`,
     };
@@ -386,7 +398,8 @@ export function createRun({
   }
 
   async function drive() {
-    if ((await ledgerKeys()).has('rollback:expand')) throw new Error('This run was rolled back. Start a new run to try again');
+    const past = await ledgerKeys();
+    if (past.has('undo:contract') || past.has('rollback:expand')) throw new Error('This run was undone. Start a new run to try again');
     const survey = await surveyPhase();
     const { plan: reviewed, review } = await planPhase(survey);
     const plan = await askPhase(reviewed, review);
@@ -412,8 +425,7 @@ export function createRun({
       await constrainPhase(done);
       await contractPhases();
     } else {
-      const span = await recall('backfill:range');
-      const total = span ? Math.ceil((span.hi - span.lo + 1) / span.size) : 0;
+      const total = (await recall('backfill:ranges'))?.length ?? 0;
       set({ batches: { done: total, total }, verify: (await recall(`verify:${(await recall('verify:round')) ?? 0}`)) ?? null });
     }
     await phase('done');
@@ -501,7 +513,8 @@ export function createRun({
       const done = await ledgerKeys();
       ctx.plan ??= (await recall('plan:final')) ?? null;
       if (!done.has('expand:add_columns')) throw new Error('Nothing has been changed yet, so there is nothing to undo');
-      const type = done.has('contract:drop') ? 'undo_contract' : 'rollback_expand';
+      // A second undo, after the old column is back, also takes the new columns away.
+      const type = done.has('contract:drop') && !done.has('undo:contract') ? 'undo_contract' : 'rollback_expand';
       const result = await operate({ type });
       set({ status: 'idle', undone: type });
       return result;

@@ -15,7 +15,7 @@ const TURN = {
 };
 
 /** Check one model turn against the contract; returns a cleaned copy. */
-function checkTurn(raw, roleDef, roleName, runtime, trace) {
+function checkTurn(raw, roleDef, roleName, runtime, trace, accept) {
   const errors = check(TURN, raw, 'turn');
   if (errors.length) throw new ContractError('Bad turn', errors);
   const turn = { thought: (raw.thought || '').slice(0, 800), action: raw.action };
@@ -24,6 +24,12 @@ function checkTurn(raw, roleDef, roleName, runtime, trace) {
   if (raw.action === 'finish') {
     const bad = check(roleDef.resultSchema, raw.result, 'result');
     if (bad.length) throw new ContractError('Bad result', bad);
+    // The kernel's own objections, checked before the answer is saved, so a refused answer can be asked for again.
+    const objection = accept?.(raw.result);
+    if (objection) {
+      trace?.emit('kernel.refuse', { code: 'RESULT', detail: objection });
+      throw new ContractError('Refused by the kernel', [objection]);
+    }
     return { ...turn, result: raw.result };
   }
   if (!roleDef.tools.includes(raw.tool)) {
@@ -42,7 +48,7 @@ function checkTurn(raw, roleDef, roleName, runtime, trace) {
  */
 export async function runAgent({
   role, task, context = {}, model, fallback, runtime, ctx, memo = (_key, fn) => fn(), trace, maxTurns = 6,
-  faults = runtime.faults, sleep = realSleep, modelTimeoutMs = 20000, modelRetries = 2,
+  accept, faults = runtime.faults, sleep = realSleep, modelTimeoutMs = 20000, modelRetries = 2,
 }) {
   const roleDef = runtime.roles[role];
   if (!roleDef) throw new ContractError(`Unknown role ${role}`);
@@ -94,7 +100,7 @@ export async function runAgent({
           history: active.live ? history : history.filter((h) => !h.output?.error),
           resultSchema: roleDef.resultSchema, tools: toolList, feedback,
         });
-        return { turn: checkTurn(raw, roleDef, role, runtime, trace), provider: active.name };
+        return { turn: checkTurn(raw, roleDef, role, runtime, trace, accept), provider: active.name };
       } catch (err) {
         if (err?.code === 'CONTRACT' && !feedback) {
           feedback = err.errors;

@@ -168,7 +168,8 @@ export default {
     if (!url.pathname.startsWith('/api/')) {
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
     }
-    // Browsers send Origin on cross-site calls. Only this site, or one named in ALLOWED_ORIGIN, may spend the key.
+    // Only pages from this site, or one named in ALLOWED_ORIGIN, may ask the model. Scripts can forge Origin,
+    // so this stops casual use only. The real protection is a free-tier key with no billing attached.
     const origin = request.headers.get('origin');
     const headers = { vary: 'Origin' };
     if (origin && origin !== url.origin) {
@@ -182,7 +183,10 @@ export default {
       const p = pickProvider(env);
       return json(200, { live: !!p, provider: p?.name ?? null, model: p?.model ?? null }, headers);
     }
-    if (url.pathname === '/api/model') return handleModel(request, env, headers);
+    if (url.pathname === '/api/model') {
+      if (!origin && request.method === 'POST') return json(403, { error: 'Origin required' }, headers);
+      return handleModel(request, env, headers);
+    }
     return json(404, { error: 'Not found' }, headers);
   },
 };

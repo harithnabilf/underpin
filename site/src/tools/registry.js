@@ -35,7 +35,7 @@ const toShape = (r) => ({
 async function shapesOf(ctx, column, limit) {
   const { rows } = await ctx.db.query(
     `select ${shapeSql('v')} as shape, count(*)::int as count, min(v) as example
-       from (select ${column} as v from ${table(ctx)} order by id limit $1) s
+       from (select "${column}" as v from ${table(ctx)} order by id limit $1) s
       group by 1 order by 2 desc, 1`, [limit]);
   const shapes = rows.map(toShape);
   return { sampled: shapes.reduce((sum, s) => sum + s.count, 0), shapes };
@@ -61,6 +61,13 @@ async function findLedger(ctx, key, hash) {
   return rows[0];
 }
 
+/** Batches that follow the rows that exist, so gaps in the ids cost nothing. */
+export async function batchRanges(db, rel, size) {
+  const { rows } = await db.query(
+    `select min(id) as lo, max(id) as hi from (select id, (row_number() over (order by id) - 1) / $1::int as b from ${rel}) s group by b order by b`, [size]);
+  return rows.map((r) => ({ from: Number(r.lo), to: Number(r.hi) }));
+}
+
 const planHash = async (args) => (await sha256(stableJson(args))).slice(0, 16);
 
 /** Full migration and undo on a copy. Compiled against the rehearsal schema, so no step can touch the real table or ledger. */
@@ -80,12 +87,11 @@ async function runRehearsal(args, ctx) {
     { sql: `insert into ${clone} select * from ${table(ctx)}`, params: [] },
   ]);
   const digest = async () => (await db.query(digestSql(clone))).rows[0].digest;
-  const { rows: [span] } = await db.query(`select count(*)::int as rows, min(id) as lo, max(id) as hi from ${clone}`);
+  const { rows: [span] } = await db.query(`select count(*)::int as rows from ${clone}`);
   const oldDigestBefore = await digest();
   for (const type of ['add_columns', 'create_parse_functions', 'create_sync_trigger']) await step({ type });
-  const size = Math.max(args.batchSize, 5000);
-  for (let from = Number(span.lo ?? 1); span.rows > 0 && from <= Number(span.hi); from += size) {
-    await step({ type: 'backfill_batch', from, to: from + size - 1 });
+  for (const { from, to } of await batchRanges(db, clone, Math.max(args.batchSize, 5000))) {
+    await step({ type: 'backfill_batch', from, to });
   }
   const drift = (await db.query(driftSql(rctx))).rows.length;
   await step({ type: 'add_pair_check' });
@@ -215,24 +221,34 @@ export const TOOLS = define([
   },
   {
     name: 'check_dependents',
-    description: 'Views, functions and indexes that Postgres records as depending on the old column.',
+    description: 'Everything attached to the old column that a drop would lose or trip over: views, functions, indexes, constraints, defaults, triggers.',
     input: obj({}),
     output: obj({ dependents: list(obj({ kind: str, name: str })) }),
     timeoutMs: 4000,
     async run(_args, ctx) {
+      const own = `${ctx.table ?? 'products'}_price_`;
       const { rows } = await ctx.db.query(
-        `select distinct
-                case when v.oid is not null then 'view' when p.oid is not null then 'function' else 'index' end as kind,
-                coalesce(v.oid::regclass::text, p.oid::regprocedure::text, i.oid::regclass::text) as name
-           from pg_depend d
-           join pg_attribute a on a.attrelid = d.refobjid and a.attnum = d.refobjsubid and a.attname = 'price'
-           left join pg_rewrite w on d.classid = 'pg_rewrite'::regclass and w.oid = d.objid
-           left join pg_class v on v.oid = w.ev_class
-           left join pg_proc p on d.classid = 'pg_proc'::regclass and p.oid = d.objid
-           left join pg_class i on d.classid = 'pg_class'::regclass and i.oid = d.objid and i.relkind = 'i'
-          where d.refclassid = 'pg_class'::regclass and d.refobjid = $1::regclass
-            and coalesce(v.oid, p.oid, i.oid) is not null
-          order by 1, 2`, [table(ctx)]);
+        `with col as (select attrelid, attnum, attnotnull from pg_attribute where attrelid = $1::regclass and attname = 'price' and not attisdropped)
+         select distinct kind, name from (
+           select case when v.oid is not null then 'view' when p.oid is not null then 'function' else 'index' end as kind,
+                  coalesce(v.oid::regclass::text, p.oid::regprocedure::text, i.oid::regclass::text) as name
+             from pg_depend d
+             join col on col.attrelid = d.refobjid and col.attnum = d.refobjsubid
+             left join pg_rewrite w on d.classid = 'pg_rewrite'::regclass and w.oid = d.objid
+             left join pg_class v on v.oid = w.ev_class
+             left join pg_proc p on d.classid = 'pg_proc'::regclass and p.oid = d.objid
+             left join pg_class i on d.classid = 'pg_class'::regclass and i.oid = d.objid and i.relkind = 'i'
+            where d.refclassid = 'pg_class'::regclass and coalesce(v.oid, p.oid, i.oid) is not null
+           union all
+           select 'constraint', c.conname::text from pg_constraint c join col on c.conrelid = col.attrelid and col.attnum = any(c.conkey) where c.contype <> 'n'
+           union all
+           select 'default', pg_get_expr(ad.adbin, ad.adrelid) from pg_attrdef ad join col on ad.adrelid = col.attrelid and ad.adnum = col.attnum
+           union all
+           select 'not null rule', 'price' from col where attnotnull
+           union all
+           select 'trigger', g.tgname::text from pg_trigger g join col on g.tgrelid = col.attrelid and col.attnum = any(g.tgattr::int2[])
+            where not g.tgisinternal and not starts_with(g.tgname::text, $2::text)
+         ) s order by 1, 2`, [table(ctx), own]);
       return { dependents: rows };
     },
   },

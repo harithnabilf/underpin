@@ -8,7 +8,7 @@ const { scenes } = JSON.parse(fs.readFileSync(`${OUT}/scenes.filled.json`, 'utf8
 const durations = JSON.parse(fs.readFileSync(`${OUT}/durations.json`, 'utf8'));
 const GAP = 0.25;
 // Slower batches than the default 120 ms, so a viewer can follow the backfill.
-const DELAY = process.env.DELAY || '450';
+const DELAY = process.env.DELAY || '200';
 const server = await serve();
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1920, height: 980 } });

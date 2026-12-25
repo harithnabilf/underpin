@@ -5,7 +5,7 @@ import { serve } from '../scripts/serve.mjs';
 
 const KEY = 'test-key-not-real';
 const post = (body, env, headers = {}) => worker.fetch(new Request('http://localhost/api/model', {
-  method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': 'a', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
+  method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': 'a', origin: 'http://localhost', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
 }), env);
 const good = { role: 'surveyor', messages: [{ role: 'user', content: 'hi' }] };
 
@@ -69,6 +69,8 @@ test('size cap, bad JSON, method, origin', async () => {
   assert.equal((await post('{', env)).status, 400);
   assert.equal((await worker.fetch(new Request('http://localhost/api/model'), env)).status, 405);
   assert.equal((await post(good, env, { origin: 'https://evil.example' })).status, 403);
+  const anonymous = new Request('http://localhost/api/model', { method: 'POST', body: '{}' });
+  assert.equal((await worker.fetch(anonymous, env)).status, 403);
 });
 
 test('rate limit answers 429', async () => {
@@ -90,7 +92,7 @@ test('serve.mjs: static types, traversal, api', async () => {
     assert.equal((await fetch(`${base}/%2e%2e%2fpackage.json`)).status, 403);
     assert.equal((await fetch(`${base}/nope`)).status, 404);
     assert.equal((await (await fetch(`${base}/api/health`)).json()).live, false);
-    const res = await fetch(`${base}/api/model`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const res = await fetch(`${base}/api/model`, { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: '{}' });
     assert.equal(res.status, 503);
   } finally { server.closeAllConnections(); server.close(); }
 });

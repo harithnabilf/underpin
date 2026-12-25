@@ -6,7 +6,7 @@ const short = (v, n = 150) => { const s = typeof v === 'string' ? v : JSON.strin
 const FAULT = { error: 'error', hang: 'hang', lost_ack: 'lost acknowledgement', garbage: 'garbage reply' };
 
 /** Tool summaries arrive as compact JSON; people read them better without the punctuation. */
-const tidy = s => short(s, 400).replace(/"(digest|key)":"[^"]*"?,?/g, '').replace(/["{}]/g, '').replace(/([:,])(?=\S)/g, '$1 ').replace(/,\s*$/, '').slice(0, 170);
+const tidy = s => short(s, 400).replace(/"(digest|key)":"[^"]*"?,?/g, '').replace(/,?"driftIds":\[\]/, '').replace(/^\{"affected":0\}$/, '').replace(/\\"/g, "'").replace(/,(?=["{])/g, ', ').replace(/":(?=\S)/g, '": ').replace(/": ""/g, '": (empty)').replace(/["{}]/g, '').replace(/,\s*$/, '').slice(0, 170);
 function callName(e) {
   const op = e.args?.op;
   if (!op) return e.tool;
@@ -32,14 +32,18 @@ export function createTraceView(root) {
 
   function startCall(e) {
     let c = calls.get(e.tool);
-    if (c && !c.finished) return c;
-    const who = e.agent || 'operator', op = e.args?.op, isBatch = op?.type === 'backfill_batch';
+    if (c && !c.finished) {
+      if (e.attempt !== 1) return c;
+      c.finished = c.refused = true; paint(c); // refused for good earlier; this is a new call
+    }
+    const who = e.agent || 'operator', op = e.args?.op, isBatch = op?.type === 'backfill_batch' || !op;
+    if (batch && batch.tool !== e.tool) batch = null;
     open(who);
     // A run of clean batches is one line, so incidents stay visible.
     if (isBatch && batch && !batch.incident && batch.finished) {
-      c = batch; c.finished = false; c.n++; c.prevTo = c.to; c.to = op.to; c.at = op.from; c.name = `backfill ${c.from}-${op.to}`;
+      c = batch; c.finished = false; c.n++; c.prevTo = c.to; c.to = op?.to; c.at = op?.from; if (op) c.name = `backfill ${c.from}-${op.to}`;
     } else {
-      c = { el: h('div', { class: 'call plain' }), name: callName(e), n: 1, from: op?.from, to: op?.to, total: 0, incs: [], sum: '', finished: false };
+      c = { el: h('div', { class: 'call plain' }), name: callName(e), tool: e.tool, op: !!op, n: 1, from: op?.from, to: op?.to, total: 0, incs: [], sum: '', finished: false };
       group.el.append(c.el);
     }
     batch = isBatch ? c : null;
@@ -49,15 +53,15 @@ export function createTraceView(root) {
   }
   function paint(c) {
     c.el.className = 'call ' + (c.incident ? 'rec' : 'plain');
-    c.el.replaceChildren(h('span', { class: 't' }, c.name), h('span', { class: 'ms' }, c.finished ? (c.n > 1 ? `${c.n} batches, ${ms(c.total)}` : c.adopted ? 'adopted' : ms(c.total)) : 'running'),
-      ...c.incs.map(([t, k]) => h('span', { class: 'inc ' + k }, t)), c.sum && c.n === 1 && h('span', { class: 'sum' }, c.sum) || '');
+    c.el.replaceChildren(h('span', { class: 't' }, c.name), h('span', { class: 'ms' }, c.finished ? (c.n > 1 ? `${c.n} ${c.op ? 'batches' : 'calls'}, ${ms(c.total)}` : c.adopted ? 'adopted' : c.refused ? 'refused' : ms(c.total)) : 'running'),
+      ...c.incs.map(([t, k]) => h('span', { class: 'inc ' + k }, t)), c.sum && (c.n === 1 || !c.op) && h('span', { class: 'sum' }, c.sum) || '');
   }
   function incident(e, text, kind) {
     const c = calls.get(e.tool);
     if (!c) return line(e.agent || 'operator', text, 'rec ' + kind);
     if (batch === c && c.n > 1 && !c.incident) { // split the failing batch out of the clean run
-      c.n--; c.finished = true; c.name = `backfill ${c.from}-${c.prevTo}`; paint(c);
-      const d = { el: h('div', { class: 'call rec' }), name: `backfill ${c.at}-${c.to}`, n: 1, total: 0, incs: [], sum: '', finished: false };
+      c.n--; c.finished = true; if (c.op) c.name = `backfill ${c.from}-${c.prevTo}`; paint(c);
+      const d = { el: h('div', { class: 'call rec' }), name: c.op ? `backfill ${c.at}-${c.to}` : c.name, tool: c.tool, op: c.op, n: 1, total: 0, incs: [], sum: '', finished: false };
       c.el.after(d.el); calls.set(e.tool, d); batch = null;
       return note(d, text, kind);
     }

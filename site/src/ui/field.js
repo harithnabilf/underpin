@@ -37,7 +37,7 @@ export function createField({ canvas, legend, card, readRow }) {
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     const img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), pal = dead ? DEAD : LIVE;
     px.fill(GROUND);
-    const gapX = cw >= 3 ? 1 : 0, gapY = ch >= 3 ? 1 : 0;
+    const gapX = Math.min(cw, ch) >= 3 ? 1 : 0, gapY = gapX;
     for (let i = 0; i < states.length; i++) {
       const c = i % cols, r = (i / cols) | 0;
       const x0 = Math.floor(c * cw), x1 = Math.max(x0 + 1, Math.floor((c + 1) * cw) - gapX);

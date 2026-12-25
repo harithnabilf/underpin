@@ -51,6 +51,9 @@ function target(ctx) {
     g: (v) => `${fns}.parse_currency(${v})`,
     trigger: `${table}_price_sync`,
     triggerFn: `${fns}.${table}_price_sync`,
+    // Fires before the sync trigger (triggers run in name order), while new.price is still what the app sent.
+    logTrigger: `${table}_price_log`,
+    logFn: `${fns}.${table}_price_log`,
     check: `${table}_price_pair`,
     archive: `${fns}.archive`,
   };
@@ -65,20 +68,24 @@ function formatSql(minor, currency) {
 }
 
 function triggerFnSql(t) {
-  // Rehearsal writes are not app traffic, so they must not count as a live old writer.
-  const log = t.rehearsal ? '' : '\n    insert into underpin.old_writes (id) values (new.id);';
-  const fromOld = `new.price_minor := ${t.f('new.price')};\n    new.price_currency := ${t.g('new.price')};${log}`;
-  const fromNew = `new.price := ${formatSql('new.price_minor', 'new.price_currency')};`;
+  const fromOld = `new.price_minor := ${t.f('new.price')};\n    new.price_currency := ${t.g('new.price')};`;
+  // Half a pair, a negative amount or an unknown currency has no old text. Refusing the write is the only way not to lose it.
+  const guard = `if (${t.f('new.price')}, ${t.g('new.price')}) is distinct from (new.price_minor, new.price_currency) then
+      raise exception 'UNSUPPORTED_PRICE: % % cannot be kept in the old column', new.price_minor, new.price_currency using errcode = 'UP002';
+    end if;`;
+  const fromNew = `new.price := ${formatSql('new.price_minor', 'new.price_currency')};\n    ${guard}`;
   return `create or replace function ${t.triggerFn}() returns trigger language plpgsql as $fn$
 begin
   if current_setting('underpin.quiet', true) = 'on' then
     return new;
   end if;
   if tg_op = 'INSERT' then
-    if new.price_minor is null and new.price is not null then
+    if new.price_minor is null and new.price_currency is null and new.price is not null then
       ${fromOld}
-    elsif new.price is null and new.price_minor is not null then
+    elsif new.price is null and (new.price_minor is not null or new.price_currency is not null) then
       ${fromNew}
+    else
+      ${guard}
     end if;
   elsif new.price is distinct from old.price then
     ${fromOld}
@@ -90,8 +97,23 @@ end
 $fn$`;
 }
 
-const triggerSql = (t) =>
-  `create trigger ${t.trigger} before insert or update on ${t.rel} for each row execute function ${t.triggerFn}()`;
+/** Logs every statement that names the old column, even when it writes the value already there, as many ORMs do. */
+const logFnSql = (t) => `create or replace function ${t.logFn}() returns trigger language plpgsql as $fn$
+begin
+  if current_setting('underpin.quiet', true) is distinct from 'on' and (tg_op = 'UPDATE' or new.price is not null) then
+    insert into underpin.old_writes (id) values (new.id);
+  end if;
+  return new;
+end
+$fn$`;
+
+/** Rehearsal writes are not app traffic, so the clone gets no log trigger. */
+const triggerSqls = (t) => [
+  `create trigger ${t.trigger} before insert or update on ${t.rel} for each row execute function ${t.triggerFn}()`,
+  ...(t.rehearsal ? [] : [`create trigger ${t.logTrigger} before insert or update of price on ${t.rel} for each row execute function ${t.logFn}()`]),
+];
+const dropTriggers = (t, ifExists = '') => [t.trigger, ...(t.rehearsal ? [] : [t.logTrigger])]
+  .map((name) => plain(`drop trigger ${ifExists}${name} on ${t.rel}`));
 
 const QUIET = { sql: "select set_config('underpin.quiet', 'on', true)", params: [] };
 const plain = (sql, params = []) => ({ sql, params });
@@ -138,7 +160,7 @@ const BUILDERS = {
   create_sync_trigger: (op, ctx, t) => ({
     key: 'expand:trigger',
     title: 'Keep old and new columns in step',
-    effect: [plain(triggerFnSql(t)), plain(triggerSql(t))],
+    effect: [triggerFnSql(t), ...(t.rehearsal ? [] : [logFnSql(t)]), ...triggerSqls(t)].map((sql) => plain(sql)),
     lock: 'SHARE ROW EXCLUSIVE',
     lockNote: 'Writers wait for a moment while the trigger is added. Readers do not.',
     reversible: true, risk: 'medium',
@@ -207,7 +229,7 @@ const BUILDERS = {
       title: 'Archive and drop the old price column',
       effect,
       counted: plain(`insert into ${t.archive} (run_id, id, old_value) select $1::text, id, price from ${t.rel} returning 1`, [ctx.runId]),
-      after: [plain(`drop trigger ${t.trigger} on ${t.rel}`), plain(`alter table ${t.rel} drop column price`)],
+      after: [...dropTriggers(t), plain(`alter table ${t.rel} drop column price`)],
       lock: 'ACCESS EXCLUSIVE',
       lockNote: 'Reads and writes wait while the old values are checked and archived. Any failed check leaves everything as it was.',
       reversible: true, risk: 'high',
@@ -225,7 +247,7 @@ const BUILDERS = {
       + `from ${t.rel} c left join ${t.archive} a on a.run_id = $1::text and a.id = c.id) s where s.id = p.id returning 1`,
       [ctx.runId],
     ),
-    after: [plain(triggerSql(t))],
+    after: triggerSqls(t).map((sql) => plain(sql)),
     lock: 'ACCESS EXCLUSIVE', lockNote: 'Reads and writes wait while the old text is written back.',
     reversible: false, risk: 'high',
   }),
@@ -236,9 +258,10 @@ const BUILDERS = {
       plain(`select underpin.assert(exists (select 1 from information_schema.columns where table_schema = $1::text and table_name = $2::text and column_name = 'price'), `
         + `'NO_OLD_COLUMN', 'undo the contract step first')`, [t.schema, t.table]),
       // A rollback can start from any half-finished expand, so here the objects may be missing.
-      plain(`drop trigger if exists ${t.trigger} on ${t.rel}`),
+      ...dropTriggers(t, 'if exists '),
       plain(`alter table ${t.rel} drop constraint if exists ${t.check}, drop column if exists price_minor, drop column if exists price_currency`),
       plain(`drop function if exists ${t.triggerFn}()`),
+      plain(`drop function if exists ${t.logFn}()`),
       plain(`drop function if exists ${t.fns}.parse_minor(text)`),
       plain(`drop function if exists ${t.fns}.parse_currency(text)`),
     ],

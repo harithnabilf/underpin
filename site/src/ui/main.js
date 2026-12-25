@@ -54,16 +54,20 @@ const field = createField({ canvas: $('field'), legend: $('legend'), card: $('ce
   return [`row ${id}, ${r.name}`, `${from}: ${old == null ? 'null' : JSON.stringify(old)}`, 'price_minor' in r ? (r.price_minor == null ? 'new pair: empty' : `new pair: ${r.price_minor} ${r.price_currency} (${money(r.price_minor, r.price_currency)})`) : 'new pair: columns do not exist yet'];
 } });
 
-let painting = null, again = false;
+let painting = null, again = false, nextPaint = 0, paintTimer = 0;
 function repaint(flashChanged = false) {
   if (!db?.isOpen) return Promise.resolve();
   if (painting) { again = true; return painting; }
+  // Reading every row competes with the migration for one database, so it takes at most a quarter of the time.
+  const wait = nextPaint - performance.now();
+  if (wait > 0 && !flashChanged) { paintTimer ||= setTimeout(() => { paintTimer = 0; repaint(); }, wait); return Promise.resolve(); }
+  const t0 = performance.now();
   return painting = (async () => {
     try {
       const s = await readRowStates(db, rowCtx());
       field.set(typeof s === 'string' ? s : Array.isArray(s) ? s.join('') : s.states, { flashChanged });
     } catch (e) { if (e.code !== 'DB_GONE') console.warn('row states', e); }
-    finally { painting = null; if (again) { again = false; setTimeout(repaint, 60); } }
+    finally { painting = null; nextPaint = performance.now() + Math.max(200, 3 * (performance.now() - t0)); if (again) { again = false; repaint(); } }
   })();
 }
 setInterval(() => { if (ready && !document.hidden) repaint(); }, 600);
@@ -123,7 +127,7 @@ async function showResult() {
         fact('Archive', `${plural(a.n, 'old value')} kept`)),
       gone ? h('div', { class: 'gate-row' }, h('button', { class: 'btn', 'data-testid': 'undo', onclick: async e => {
         e.currentTarget.disabled = true;
-        try { await run.undo(); await repaint(); await showResult(); status('Undone. The old column is back, rebuilt from the archive and the new pair'); }
+        try { await run.undo(); await repaint(true); await showResult(); status('Undone. The old column is back, rebuilt from the archive and the new pair'); }
         catch (err) { status(`Undo failed: ${err.message}`); showResult(); }
       } }, 'Undo the drop')) : '');
   } catch (e) { if (e.code !== 'DB_GONE') { console.warn('result', e); status(`Could not read the result: ${e.message}`); } else resultShown = false; }
@@ -159,7 +163,7 @@ function toggle(which, on = !apps[which]) {
 }
 function paintTraffic(s) {
   $('old-stats').textContent = `${fmt(s.old.ok)} ok, ${fmt(s.old.failed)} failed`;
-  $('new-stats').textContent = !apps.new && !s.new.ok ? 'off' : apps.new && !s.new.ok && !s.new.failed ? 'waiting for the new columns' : `${fmt(s.new.ok)} ok, ${fmt(s.new.failed)} failed`;
+  $('new-stats').textContent = !apps.new && !s.new.ok ? 'off' : apps.new && !s.new.ok && !s.new.failed ? 'waiting for columns' : `${fmt(s.new.ok)} ok, ${fmt(s.new.failed)} failed`;
   $('gap-stats').textContent = ms(s.maxGapMs || 0);
   $('traffic-note').textContent = s.lastError ? `Last error (${s.lastError.app || 'app'} app): ${s.lastError.message || s.lastError}` : s.whileDbDown ? `${plural(s.whileDbDown, 'request')} could not run while the database was down` : 'Simulated shop traffic, real writes to this database';
 }
